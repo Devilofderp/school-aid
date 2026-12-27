@@ -18,9 +18,12 @@ export function resolveTheme(value) {
 }
 
 // Everything the window can ask for. `secrets` encrypts what must not be readable on disk.
-export function createApi({ store, library, secrets, fetcher, notify = () => {} }) {
+export function createApi({ store, library, secrets, fetcher, updates = null, notify = () => {} }) {
   const running = new Map();
   const syncing = new Map();
+  const fallbackUpdate = () => ({
+    status: 'unpackaged', currentVersion: '0.0.0', availableVersion: null, progress: null, error: null, packaged: false,
+  });
 
   // Windows ties saved secrets to one account, so in a data folder copied from another PC they
   // can't be opened. They count as not entered, and typing them again fixes it.
@@ -135,6 +138,9 @@ export function createApi({ store, library, secrets, fetcher, notify = () => {} 
       store.setSetting('theme', theme);
       notify('theme', theme);
     },
+    updateState: () => (updates ? updates.snapshot() : fallbackUpdate()),
+    checkForUpdates: () => (updates ? updates.check({ manual: true }) : Promise.resolve(fallbackUpdate())),
+    installUpdate: () => (updates ? updates.install() : false),
 
     saveCourse: (data) => store.saveCourse(data),
     deleteCourse(id) { store.deleteCourse(id); library.sweep(); },

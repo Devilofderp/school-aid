@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "description": "Courses, deadlines, readings and study tools in one offline desktop app",
   "author": "Devilofderp",
+  "homepage": "https://github.com/Devilofderp/school-aid",
+  "repository": "github:Devilofderp/school-aid",
   "private": true,
   "type": "module",
   "main": "src/main/main.js",
@@ -12,7 +14,8 @@
     "test": "node --test test/*.test.js",
     "test:ui": "node tools/ui-check.mjs",
     "icon": "electron tools/make-icon.mjs",
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win",
+    "release": "node tools/release.mjs"
   },
   "devDependencies": {
     "electron": "^45.8.2",
@@ -21,6 +24,7 @@
     "playwright-core": "^1.66.1"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "fflate": "^0.8.4",
     "pdfjs-dist": "^6.5.438"
   },
@@ -38,7 +42,7 @@
     "files": [
       "package.json",
       "src/**/*",
-      "node_modules/fflate/{package.json,LICENSE,esm/**/*,lib/**/*}",
+      "!node_modules/fflate/umd/**",
       "!node_modules/@napi-rs/**",
       "!node_modules/pdfjs-dist/{build,image_decoders,types,web}/**",
       "!node_modules/pdfjs-dist/webpack.mjs",
@@ -63,6 +67,11 @@
       "shortcutName": "School Aid",
       "artifactName": "School-Aid-Setup-${version}.${ext}",
       "deleteAppDataOnUninstall": false
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Devilofderp",
+      "repo": "school-aid"
     }
   }
 }

@@ -438,6 +438,22 @@ try {
     assert.equal(seenMarks.size, allThemes.length, 'brand mark tints uniquely with each theme accent');
   });
 
+  await part('updates-ui', async () => {
+    await size(1440, 900);
+    await go('settings');
+    const block = page.locator('.updates-block');
+    await block.waitFor();
+    await block.scrollIntoViewIfNeeded();
+    assert.ok(await block.locator('.update-version').textContent());
+    await block.getByRole('button', { name: 'Check for updates' }).waitFor();
+    for (const t of ['midnight', 'daylight']) {
+      await theme(t);
+      await block.scrollIntoViewIfNeeded();
+      await shot(`${t}-1440-settings-updates`);
+    }
+    await theme('midnight');
+  });
+
   await part('pictures', async () => {
     for (const [t, sizes] of [
       ['midnight', [[1440, 900], [1024, 700]]],

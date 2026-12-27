@@ -10,6 +10,7 @@ import { createApi, resolveTheme } from './api.js';
 import { THEME_LOOK } from '../shared/themes.js';
 import { createHandler } from './protocol.js';
 import { pdfName, printPage } from './print.js';
+import { Updates } from './updates.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.dirname(here);
@@ -30,6 +31,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 let win = null;
 let store = null;
 let library = null;
+let updates = null;
 let api = null;
 const prints = new Map();
 
@@ -68,8 +70,10 @@ function start() {
   fs.mkdirSync(data, { recursive: true });
   store = new Store(openDatabase(path.join(data, 'school-aid.db')));
   library = new Library(store, path.join(data, 'library'), { onChange: () => send('data') });
+  updates = new Updates({ version: app.getVersion(), packaged: app.isPackaged });
+  updates.on('change', (value) => send('update', value));
   api = createApi({
-    store, library, secrets,
+    store, library, secrets, updates,
     fetcher: (url, options) => net.fetch(url, { credentials: 'omit', ...options }),
     notify(name, value) {
       if (name === 'theme' && win) {
@@ -102,6 +106,7 @@ function start() {
   library.sweep();
   library.resume();
   openWindow();
+  if (app.isPackaged) updates.start({ background: !app.commandLine.hasSwitch('unseen-window') });
   timers.push(setTimeout(() => api.syncDue(true), 2500), setInterval(() => api.syncDue(), 15 * 60_000));
 }
 
@@ -229,6 +234,7 @@ app.on('will-quit', async (event) => {
   if (closed) return;
   event.preventDefault();
   timers.forEach(clearTimeout);
+  updates?.stop();
   try {
     await library?.close();
     store?.db.close();

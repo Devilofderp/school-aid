@@ -17,7 +17,7 @@ const VIEWS = {
 };
 const NAV = [['home', 'Dashboard', 'home'], ['calendar', 'Calendar', 'calendar'], ['work', 'Assignments', 'list'], ['library', 'Library', 'book'], ['studio', 'Study Studio', 'cards']];
 
-export const state = { data: null, theme: DEFAULT_THEME };
+export const state = { data: null, theme: DEFAULT_THEME, update: null };
 const main = h('main', { id: 'main', tabIndex: -1 });
 const side = h('nav', { class: 'side', 'aria-label': 'Main' });
 let leaving = null;
@@ -52,7 +52,7 @@ async function draw({ keep = false } = {}) {
   }
   if (turn !== drawn) { out?.leave?.(); return; }
   leaving?.();
-  current = { key, hold: out.hold ?? false, update: out.update };
+  current = { key, hold: out.hold ?? false, update: out.update, onUpdate: out.onUpdate };
   leaving = out.leave ?? null;
   main.className = view;
   main.replaceChildren(out.el ?? out);
@@ -73,6 +73,12 @@ function drawSide(view, args) {
       courses.map((c) => h('a', { href: `#/course/${c.id}`, class: 'nav course', 'aria-current': view === 'course' && Number(args[0]) === c.id ? 'page' : null, style: `--c:${c.color}`, title: c.name }, h('span', { class: 'dot' }), h('span', null, c.code || c.name))),
       !courses.length && h('p', { class: 'side-note' }, 'Your courses show up here.')),
     h('div', { class: 'side-foot' },
+      state.update?.status === 'ready' && h('button', {
+        class: 'nav update-ready',
+        type: 'button',
+        title: `Installs version ${state.update.availableVersion} and opens School Aid again`,
+        onclick: () => run(null, () => call('installUpdate')),
+      }, icon('download'), h('span', null, 'Restart to update')),
       h('button', { class: 'nav', type: 'button', onclick: () => openMoodle() }, icon('sync'), h('span', null, 'Moodle Sync'), feedProblem ? h('span', { class: 'badge', title: 'The last sync had a problem' }, '!') : null),
       link('settings', 'Settings', 'gear', view === 'settings')));
 }
@@ -81,6 +87,15 @@ export function applyTheme(theme) {
   state.theme = theme;
   document.documentElement.dataset.theme = theme;
   for (const input of document.querySelectorAll('input[name="theme"]')) input.checked = input.value === theme;
+}
+
+export function applyUpdate(update) {
+  state.update = update;
+  if (state.data) {
+    const { view, args } = route();
+    drawSide(view, args);
+  }
+  current?.onUpdate?.(update);
 }
 
 window.addEventListener('hashchange', () => draw());
@@ -96,11 +111,14 @@ for (const type of ['dragover', 'drop']) window.addEventListener(type, (e) => e.
 let waiting = null;
 window.school.on((name, value) => {
   if (name === 'theme') { applyTheme(value); return; }
+  if (name === 'update') { applyUpdate(value); return; }
   clearTimeout(waiting);
   waiting = setTimeout(() => run(null, refresh), 120);
 });
 
-applyTheme((await call('settings')).theme);
-state.data = await call('overview');
+const [settings, data, update] = await Promise.all([call('settings'), call('overview'), call('updateState')]);
+applyTheme(settings.theme);
+state.data = data;
+state.update = update;
 document.getElementById('app').append(h('div', { class: 'drag' }), side, main);
 await draw();

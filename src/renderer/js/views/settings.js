@@ -1,5 +1,5 @@
 import { ask, button, call, field, h, icon, plural, select, toast } from '../ui.js';
-import { applyTheme, state } from '../app.js';
+import { applyTheme, applyUpdate, state } from '../app.js';
 import { openMoodle } from './moodle.js';
 import { THEME_GROUPS, THEME_LIST } from '/shared/themes.js';
 
@@ -10,8 +10,11 @@ const ENDPOINT_HINT = {
 };
 
 export async function settingsView() {
-  const [saved, about] = await Promise.all([call('connector'), call('about')]);
+  const [saved, about, update] = await Promise.all([call('connector'), call('about'), call('updateState')]);
   const { feeds } = state.data;
+  const updates = updatesBlock(update ?? {
+    status: 'unpackaged', currentVersion: about.version, availableVersion: null, progress: null, error: null, packaged: false,
+  });
 
   const themes = h('div', { class: 'theme-groups', role: 'radiogroup', 'aria-label': 'Theme' },
     THEME_GROUPS.map((group) => h('div', { class: 'theme-group' },
@@ -29,14 +32,67 @@ export async function settingsView() {
             h('span', { class: 'theme-swatches', data: { theme: t.id }, 'aria-hidden': 'true' },
               h('i', { class: 'sw-bg' }), h('i', { class: 'sw-surface' }), h('i', { class: 'sw-accent' }))))))))));
 
-  return { hold: true, el: h('div', { class: 'page settings-page' },
+  return { hold: true, onUpdate: updates.render, el: h('div', { class: 'page settings-page' },
     h('header', { class: 'page-head' }, h('h1', null, 'Settings')),
     h('section', { class: 'block' }, h('h2', null, 'Theme'), themes),
     h('section', { class: 'block' }, h('h2', null, 'Moodle Sync'),
       h('div', { class: 'setting' }, h('p', null, feeds.length ? `${plural(feeds.length, 'calendar')} connected.` : 'No calendar connected.'), button(feeds.length ? 'Manage' : 'Connect Moodle', () => openMoodle(), { iconName: 'sync' }))),
     connectorBlock(saved),
+    updates.el,
     h('section', { class: 'block' }, h('h2', null, 'About'),
       h('div', { class: 'setting' }, h('p', null, `School Aid ${about.version}. Your courses, readings and study material are stored on this PC in `, h('code', null, about.folder)), button('Open folder', () => call('openDataFolder'), { iconName: 'file' })))) };
+}
+
+function updatesBlock(initial) {
+  const versionLine = h('p', { class: 'update-version' });
+  const statusLine = h('p', { class: 'found', role: 'status' });
+  const actions = h('div', { class: 'row' });
+
+  const render = (u) => {
+    versionLine.textContent = `Current version: ${u.currentVersion}`;
+    statusLine.className = 'found';
+    if (u.status === 'ready') {
+      statusLine.className = 'found ok';
+      statusLine.replaceChildren(icon('check', 16), `Version ${u.availableVersion} is ready to install.`);
+      actions.replaceChildren(button('Restart to update', () => call('installUpdate'), {
+        style: 'primary',
+        iconName: 'download',
+        title: `Installs version ${u.availableVersion} and opens School Aid again`,
+      }));
+      return;
+    }
+    if (u.status === 'checking') statusLine.textContent = 'Checking for updates…';
+    else if (u.status === 'available') {
+      const pct = typeof u.progress === 'number' && u.progress > 0 ? ` (${u.progress}%)` : '';
+      statusLine.textContent = `Downloading version ${u.availableVersion ?? ''}${pct}…`.replace(' …', '…');
+    } else if (u.status === 'up-to-date') {
+      statusLine.className = 'found ok';
+      statusLine.replaceChildren(icon('check', 16), 'You’re on the latest version.');
+    } else if (u.status === 'error') {
+      statusLine.className = 'found bad';
+      statusLine.replaceChildren(icon('alert', 16), u.error || 'Could not check for updates right now.');
+    } else if (!u.packaged || u.status === 'unpackaged') {
+      statusLine.className = 'found muted';
+      statusLine.textContent = 'Automatic updates run in the installed app.';
+    } else {
+      statusLine.className = 'found muted';
+      statusLine.textContent = 'Checks automatically when School Aid opens and every few hours.';
+    }
+
+    const busy = u.status === 'checking' || u.status === 'available';
+    actions.replaceChildren(button(busy ? 'Checking…' : 'Check for updates', async () => {
+      const next = await call('checkForUpdates');
+      applyUpdate(next);
+    }, { iconName: 'sync', disabled: busy }));
+  };
+
+  render(initial);
+  const el = h('section', { class: 'block updates-block' },
+    h('h2', null, 'Updates'),
+    h('div', { class: 'setting' },
+      h('div', { class: 'update-info' }, versionLine, statusLine),
+      actions));
+  return { el, render };
 }
 
 function connectorBlock(saved) {
