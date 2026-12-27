@@ -1,0 +1,68 @@
+{
+  "name": "school-aid",
+  "productName": "School Aid",
+  "version": "1.0.0",
+  "description": "Courses, deadlines, readings and study tools in one offline desktop app",
+  "author": "Devilofderp",
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "test:ui": "node tools/ui-check.mjs",
+    "icon": "electron tools/make-icon.mjs",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.66.1"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "build": {
+    "appId": "SchoolAid.Desktop",
+    "productName": "School Aid",
+    "electronDist": "node_modules/electron/dist",
+    "electronLanguages": [
+      "en-US"
+    ],
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "src/**/*",
+      "node_modules/fflate/{package.json,LICENSE,esm/**/*,lib/**/*}",
+      "!node_modules/@napi-rs/**",
+      "!node_modules/pdfjs-dist/{build,image_decoders,types,web}/**",
+      "!node_modules/pdfjs-dist/webpack.mjs",
+      "!node_modules/pdfjs-dist/legacy/{image_decoders,web}/**",
+      "!node_modules/pdfjs-dist/legacy/build/{pdf.mjs,pdf.worker.mjs,pdf.sandbox*,pdf.renderer*,*.map,*.d.mts}"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "School Aid",
+      "artifactName": "School-Aid-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

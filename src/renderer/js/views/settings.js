@@ -1,0 +1,83 @@
+import { ask, button, call, field, h, icon, plural, select, toast } from '../ui.js';
+import { applyTheme, state } from '../app.js';
+import { openMoodle } from './moodle.js';
+
+const THEMES = [['nocturne', 'Nocturne', 'Dark slate with soft violet, easy on the eyes'], ['devilhex', 'DevilHex', 'Pure black with crimson lines']];
+const ENDPOINT_HINT = {
+  messages: 'https://your-service.example/v1/messages',
+  'chat-completions': 'https://your-service.example/v1/chat/completions',
+  'generate-content': 'https://your-service.example/v1beta',
+};
+
+export async function settingsView() {
+  const [saved, about] = await Promise.all([call('connector'), call('about')]);
+  const { feeds } = state.data;
+
+  const themes = h('div', { class: 'themes', role: 'radiogroup', 'aria-label': 'Theme' }, THEMES.map(([id, name, text]) => h('label', { class: 'theme' },
+    h('input', { type: 'radio', name: 'theme', checked: state.theme === id, onchange: async () => { applyTheme(id); await call('setTheme', id); } }),
+    h('span', { class: 'theme-art', data: { theme: id }, 'aria-hidden': 'true' }, h('i', { class: 'a' }), h('i', { class: 'b' }), h('i', { class: 'c' }), h('i', { class: 'd' })),
+    h('span', { class: 'theme-name' }, name), h('span', { class: 'hint' }, text))));
+
+  return { hold: true, el: h('div', { class: 'page settings-page' },
+    h('header', { class: 'page-head' }, h('h1', null, 'Settings')),
+    h('section', { class: 'block' }, h('h2', null, 'Theme'), themes),
+    h('section', { class: 'block' }, h('h2', null, 'Moodle Sync'),
+      h('div', { class: 'setting' }, h('p', null, feeds.length ? `${plural(feeds.length, 'calendar')} connected.` : 'No calendar connected.'), button(feeds.length ? 'Manage' : 'Connect Moodle', () => openMoodle(), { iconName: 'sync' }))),
+    connectorBlock(saved),
+    h('section', { class: 'block' }, h('h2', null, 'About'),
+      h('div', { class: 'setting' }, h('p', null, `School Aid ${about.version}. Your courses, readings and study material are stored on this PC in `, h('code', null, about.folder)), button('Open folder', () => call('openDataFolder'), { iconName: 'file' })))) };
+}
+
+function connectorBlock(saved) {
+  const format = select(Object.entries(saved.formats), saved.format, (v) => { endpoint.placeholder = ENDPOINT_HINT[v]; });
+  const endpoint = h('input', { type: 'url', value: saved.endpoint, placeholder: ENDPOINT_HINT[saved.format], spellcheck: false });
+  const model = h('input', { type: 'text', value: saved.model, spellcheck: false, placeholder: 'The model name your service lists' });
+  const key = h('input', { type: 'password', autocomplete: 'off', spellcheck: false, placeholder: saved.hasKey ? `Saved (${saved.keyHint})` : 'Paste your key' });
+  const keyHeader = h('input', { type: 'text', value: saved.keyHeader, spellcheck: false, placeholder: 'Chosen by format' });
+  const headers = h('textarea', { rows: 2, value: saved.extraHeaders, spellcheck: false, class: 'code', placeholder: 'Name: value' });
+  const status = h('p', { class: 'found', role: 'status' });
+  const forget = button('Forget key', async () => {
+    if (!await ask({ title: 'Forget the saved key?', message: 'The connector stops working until you enter a key again.', confirm: 'Forget' })) return;
+    await call('saveConnector', { ...read(), key: '' });
+    key.placeholder = 'Paste your key';
+    forget.hidden = true;
+    toast('Key removed from this PC.');
+  }, { style: 'quiet' });
+  forget.hidden = !saved.hasKey;
+
+  const read = () => ({ endpoint: endpoint.value, format: format.value, model: model.value, keyHeader: keyHeader.value, extraHeaders: headers.value, ...(key.value ? { key: key.value } : {}) });
+  const save = async () => {
+    const out = await call('saveConnector', read());
+    key.value = '';
+    key.placeholder = out.hasKey ? `Saved (${out.keyHint})` : 'Paste your key';
+    forget.hidden = !out.hasKey;
+    return out;
+  };
+
+  return h('section', { class: 'block' }, h('h2', null, 'Connectors'),
+    h('h3', null, 'External API connector'),
+    h('p', { class: 'muted' }, 'Optional. Lets Study Studio send readings to an outside service you have a key for, and load back guides, flashcards, quizzes and hints. The service may charge you, and it sees the text you send. Everything else in the app works without this.'),
+    h('div', { class: 'cols' }, field('Request format', format), field('Model ID', model)),
+    field('Endpoint URL', endpoint),
+    field('API key', key, { hint: 'Encrypted with your Windows account. Only the last four characters are ever shown.' }),
+    h('details', { class: 'more-options', open: Boolean(saved.keyHeader || saved.extraHeaders) }, h('summary', null, 'More options'),
+      field('Key header', keyHeader, { hint: 'Only if your service wants the key under a different header name.' }),
+      field('Extra headers', headers, { hint: 'One per line. Some services need a version header, listed in their API docs.' })),
+    h('div', { class: 'row' },
+      button('Save', async () => { await save(); toast('Connector saved.'); }, { style: 'primary' }),
+      button('Save and test', async () => {
+        status.className = 'found';
+        status.textContent = '';
+        try {
+          await save();
+          status.textContent = 'Waiting for an answer…';
+          await call('testConnector');
+          status.className = 'found ok';
+          status.replaceChildren(icon('check', 16), 'It works. Pick “Use a connector” when you make study material.');
+        } catch (err) {
+          status.className = 'found bad';
+          status.replaceChildren(icon('alert', 16), err.message);
+        }
+      }), forget),
+    status);
+}
