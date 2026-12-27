@@ -3,10 +3,19 @@ import { askService, buildRequest, checkEndpoint, FORMATS, maskKey, parseHeaders
 import { analyze, makeFlashcards, makeGuide, makePacket, makeQuiz } from './study/generate.js';
 import { buildPrompt, PROMPT_KINDS } from './study/prompt.js';
 import { parseStudyText } from './study/importer.js';
+import { DEFAULT_THEME, THEMES } from '../shared/themes.js';
 
 const CONNECTOR_DEFAULTS = { endpoint: '', format: 'chat-completions', model: '', keyHeader: '', extraHeaders: '', key: '' };
-export const THEMES = ['nocturne', 'devilhex'];
+export { DEFAULT_THEME, THEMES };
+const LEGACY_THEMES = { nocturne: 'midnight', devilhex: 'crimson' };
 const RESYNC_AFTER = 2 * 60 * 60_000;
+
+export function resolveTheme(value) {
+  const key = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (THEMES.includes(key)) return key;
+  if (Object.hasOwn(LEGACY_THEMES, key)) return LEGACY_THEMES[key];
+  return DEFAULT_THEME;
+}
 
 // Everything the window can ask for. `secrets` encrypts what must not be readable on disk.
 export function createApi({ store, library, secrets, fetcher, notify = () => {} }) {
@@ -115,7 +124,12 @@ export function createApi({ store, library, secrets, fetcher, notify = () => {} 
       quizzes: store.quizzes(), guides: store.guides(), readings: store.readings(),
     }),
 
-    settings: () => ({ theme: store.setting('theme', THEMES[0]) }),
+    settings() {
+      const raw = store.setting('theme', DEFAULT_THEME);
+      const theme = resolveTheme(raw);
+      if (raw !== theme) store.setSetting('theme', theme);
+      return { theme };
+    },
     setTheme(theme) {
       if (!THEMES.includes(theme)) throw new Error('Unknown theme.');
       store.setSetting('theme', theme);

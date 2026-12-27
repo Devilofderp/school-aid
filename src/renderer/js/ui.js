@@ -67,6 +67,30 @@ export function icon(name, size = 18) {
   return svg;
 }
 
+export function brandMark() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 64 64');
+  svg.setAttribute('class', 'mark');
+  svg.setAttribute('aria-hidden', 'true');
+  const book = document.createElementNS(ns, 'path');
+  book.setAttribute('d', 'M8 14c9-3 17-2 24 3 7-5 15-6 24-3v36c-9-3-17-2-24 3-7-5-15-6-24-3z');
+  book.setAttribute('fill', 'currentColor');
+  const spine = document.createElementNS(ns, 'path');
+  spine.setAttribute('d', 'M32 17v36');
+  spine.setAttribute('stroke', 'var(--side)');
+  spine.setAttribute('stroke-width', '3');
+  const check = document.createElementNS(ns, 'path');
+  check.setAttribute('d', 'M39 33l5 5 9-11');
+  check.setAttribute('fill', 'none');
+  check.setAttribute('stroke', 'var(--side)');
+  check.setAttribute('stroke-width', '4.5');
+  check.setAttribute('stroke-linecap', 'round');
+  check.setAttribute('stroke-linejoin', 'round');
+  svg.append(book, spine, check);
+  return svg;
+}
+
 // `style`: primary, quiet, danger or nothing.
 export function button(label, onClick, { style = '', iconName = null, title = null, disabled = false, type = 'button' } = {}) {
   return h('button', { class: `btn ${style}`, type, title, disabled, onclick: onClick && ((e) => run(e.currentTarget, () => onClick(e))) }, iconName && icon(iconName, 16), label && h('span', null, label));

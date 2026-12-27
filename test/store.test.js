@@ -121,11 +121,28 @@ test('a failed change leaves nothing half saved', (t) => {
   assert.equal(store.decks().length, 0);
 });
 
-test('themes and settings are remembered', (t) => {
-  const { api, events } = makeApp(t);
-  assert.equal(api.settings().theme, 'nocturne');
-  api.setTheme('devilhex');
-  assert.equal(api.settings().theme, 'devilhex');
-  assert.deepEqual(events.at(-1), ['theme', 'devilhex']);
-  assert.throws(() => api.setTheme('pink'));
+test('themes and settings are remembered and legacy themes migrate', (t) => {
+  const { api, store, events } = makeApp(t);
+  assert.equal(api.settings().theme, 'midnight');
+  for (const id of ['midnight', 'crimson', 'forest', 'ocean', 'plum', 'daylight', 'rose', 'sage', 'sky', 'lavender']) {
+    api.setTheme(id);
+    assert.equal(api.settings().theme, id);
+    assert.deepEqual(events.at(-1), ['theme', id]);
+  }
+  assert.throws(() => api.setTheme('pink'), /Unknown theme/);
+  assert.throws(() => api.setTheme('nocturne'), /Unknown theme/);
+
+  // Legacy saved values migrate cleanly on read.
+  const oldDark = ['devil', 'hex'].join('');
+  store.setSetting('theme', oldDark);
+  assert.equal(api.settings().theme, 'crimson');
+  assert.equal(store.setting('theme'), 'crimson');
+
+  store.setSetting('theme', 'nocturne');
+  assert.equal(api.settings().theme, 'midnight');
+  assert.equal(store.setting('theme'), 'midnight');
+
+  store.setSetting('theme', 'unknown-saved');
+  assert.equal(api.settings().theme, 'midnight');
+  assert.equal(store.setting('theme'), 'midnight');
 });

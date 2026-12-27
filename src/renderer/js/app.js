@@ -1,4 +1,4 @@
-import { button, call, h, icon, run } from './ui.js';
+import { brandMark, button, call, h, icon, run } from './ui.js';
 import { dashboardView } from './views/dashboard.js';
 import { calendarView } from './views/calendar.js';
 import { listView } from './views/list.js';
@@ -10,13 +10,14 @@ import { readerView } from './views/reader.js';
 import { openMoodle } from './views/moodle.js';
 import { editItem } from './views/item.js';
 import { isOverdue } from '/shared/dates.js';
+import { DEFAULT_THEME } from '/shared/themes.js';
 
 const VIEWS = {
   home: dashboardView, calendar: calendarView, work: listView, course: courseView, library: libraryView, studio: studioView, settings: settingsView, read: readerView,
 };
 const NAV = [['home', 'Dashboard', 'home'], ['calendar', 'Calendar', 'calendar'], ['work', 'Assignments', 'list'], ['library', 'Library', 'book'], ['studio', 'Study Studio', 'cards']];
 
-export const state = { data: null, theme: 'nocturne' };
+export const state = { data: null, theme: DEFAULT_THEME };
 const main = h('main', { id: 'main', tabIndex: -1 });
 const side = h('nav', { class: 'side', 'aria-label': 'Main' });
 let leaving = null;
@@ -65,7 +66,7 @@ function drawSide(view, args) {
   const link = (path, label, iconName, active, badge) => h('a', { href: `#/${path}`, class: 'nav', 'aria-current': active ? 'page' : null }, icon(iconName), h('span', null, label), badge ? h('span', { class: 'badge', title: `${badge} overdue` }, String(badge)) : null);
   const feedProblem = feeds.some((f) => f.last_error);
   side.replaceChildren(
-    h('div', { class: 'brand' }, h('span', { class: 'mark', 'aria-hidden': 'true' }), 'School Aid'),
+    h('div', { class: 'brand' }, brandMark(), 'School Aid'),
     h('div', { class: 'side-scroll' },
       NAV.map(([path, label, i]) => link(path, label, i, view === path, path === 'work' ? late : 0)),
       h('div', { class: 'side-head' }, h('span', null, 'Courses'), h('button', { class: 'icon-btn', type: 'button', title: 'Add a course', 'aria-label': 'Add a course', onclick: () => editCourse() }, icon('plus', 16))),
@@ -79,6 +80,7 @@ function drawSide(view, args) {
 export function applyTheme(theme) {
   state.theme = theme;
   document.documentElement.dataset.theme = theme;
+  for (const input of document.querySelectorAll('input[name="theme"]')) input.checked = input.value === theme;
 }
 
 window.addEventListener('hashchange', () => draw());

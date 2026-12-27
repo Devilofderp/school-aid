@@ -6,18 +6,19 @@ import { randomUUID } from 'node:crypto';
 import { openDatabase } from './db.js';
 import { Store } from './store.js';
 import { Library } from './library.js';
-import { createApi, THEMES } from './api.js';
+import { createApi, resolveTheme } from './api.js';
+import { THEME_LOOK } from '../shared/themes.js';
 import { createHandler } from './protocol.js';
 import { pdfName, printPage } from './print.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.dirname(here);
 const BAR_HEIGHT = 40;
-const LOOK = {
-  nocturne: { back: '#0f1118', bar: '#0f1118', symbols: '#b9bdd0' },
-  devilhex: { back: '#000000', bar: '#000000', symbols: '#ff1a3c' },
+const lookOf = (theme) => THEME_LOOK[resolveTheme(theme)];
+const overlay = (theme) => {
+  const look = lookOf(theme);
+  return { color: look.bar, symbolColor: look.symbols, height: BAR_HEIGHT - 1 };
 };
-const overlay = (theme) => ({ color: LOOK[theme].bar, symbolColor: LOOK[theme].symbols, height: BAR_HEIGHT - 1 });
 // Anything else is shown in its folder instead of being run.
 const OPENABLE = /^\.(pdf|epub|txt|md|markdown|docx?|xlsx?|pptx?|odt|ods|odp|rtf|csv|png|jpe?g|gif|webp|bmp|avif|heic|mp3|wav|m4a|mp4|mov)$/i;
 const READING_FILTER = [{ name: 'PDF, EPUB, text or Markdown', extensions: ['pdf', 'epub', 'txt', 'md', 'markdown'] }];
@@ -73,7 +74,7 @@ function start() {
     notify(name, value) {
       if (name === 'theme' && win) {
         win.setTitleBarOverlay(overlay(value));
-        win.setBackgroundColor(LOOK[value].back);
+        win.setBackgroundColor(lookOf(value).back);
       }
       send(name, value);
     },
@@ -106,7 +107,7 @@ function start() {
 
 function openWindow() {
   const saved = store.setting('window');
-  const theme = store.setting('theme', THEMES[0]);
+  const theme = api.settings().theme;
   const onScreen = saved && screen.getAllDisplays().some(({ workArea: a }) => (
     saved.x < a.x + a.width - 80 && saved.x + saved.width > a.x + 80 && saved.y >= a.y - 10 && saved.y < a.y + a.height - 60));
   // Used by the interface check so it never gets in the way of what's on screen.
@@ -115,7 +116,7 @@ function openWindow() {
     width: saved?.width ?? 1320, height: saved?.height ?? 860, minWidth: 960, minHeight: 640,
     ...(onScreen ? { x: saved.x, y: saved.y } : {}),
     ...(unseen ? { x: 60, y: 60, opacity: 0, skipTaskbar: true, focusable: false } : {}),
-    show: false, title: 'School Aid', backgroundColor: LOOK[theme].back, icon: path.join(src, 'assets', 'icon.ico'),
+    show: false, title: 'School Aid', backgroundColor: lookOf(theme).back, icon: path.join(src, 'assets', 'icon.ico'),
     titleBarStyle: 'hidden', titleBarOverlay: overlay(theme),
     webPreferences: { preload: path.join(here, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: true, backgroundThrottling: !unseen },
   });

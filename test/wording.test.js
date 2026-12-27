@@ -20,7 +20,7 @@ const PHRASES = new Set([
   'ad2341e9927881cc', '3c2222513a66dac9', '59166d3ac9dc7ddb', '565d6714a10a46d2', '65c6feb3e62d0d06',
 ]);
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP = new Set(['node_modules', 'dist']);
+const SKIP = new Set(['node_modules', 'dist', '.git']);
 const BINARY = /\.(woff2|ico|png)$/;
 const print = (s) => createHash('sha256').update(`school-aid:${s}`).digest('hex').slice(0, 16);
 

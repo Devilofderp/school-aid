@@ -187,7 +187,7 @@ try {
 
   await part('moodle', async () => {
     await click('Moodle Sync');
-    await shot('nocturne-1440-moodle');
+    await shot('midnight-1440-moodle');
     await page.getByLabel('Calendar URL').fill(`${base}/nothing?authtoken=abc`);
     await click('Connect');
     await page.waitForSelector('.found.bad:has-text("no calendar")');
@@ -196,7 +196,7 @@ try {
     await page.waitForSelector('.found.ok:has-text("4 added, 1 course created")');
     await click('Sync now');
     await page.waitForSelector('.found.ok:has-text("Already up to date")');
-    await shot('nocturne-1440-moodle-synced');
+    await shot('midnight-1440-moodle-synced');
     assert.ok(!(await page.content()).includes('abcdef123456'), 'the private address is not on the page');
     await click('Done');
     await page.waitForSelector('.nav.course:has-text("PSY110-02-S27")');
@@ -317,7 +317,7 @@ try {
     await page.locator('.item-main', { hasText: 'Unit 2 exam' }).first().click();
     await click('Study this');
     await page.getByRole('tab', { name: 'Copy a study prompt' }).click();
-    await shot('nocturne-1440-prompt');
+    await shot('midnight-1440-prompt');
     // The real clipboard is left alone.
     await app.evaluate(({ clipboard }) => { clipboard.writeText = (text) => { globalThis.copied = text; }; });
     await click('Copy study prompt');
@@ -364,7 +364,7 @@ try {
     }
     await page.waitForSelector('.missed li');
     const missed = await page.locator('.missed li').count();
-    await shot('nocturne-1440-quiz-result');
+    await shot('midnight-1440-quiz-result');
     await click(`Retry ${missed} missed`);
     await page.waitForSelector(`.session-head:has-text("1 of ${missed}")`);
     await click('Leave quiz');
@@ -393,7 +393,7 @@ try {
     await click('Save and test');
     await page.waitForSelector('.found.ok:has-text("It works")');
     assert.equal(await page.getByLabel('API key').getAttribute('placeholder'), 'Saved (••••6789)');
-    await shot('nocturne-1440-connector');
+    await shot('midnight-1440-connector');
     await go(`course/${ids.bio}/study`);
     await click('Make study material');
     await page.getByRole('tab', { name: 'Use a connector' }).click();
@@ -405,10 +405,49 @@ try {
     }
   });
 
-  await part('pictures', async () => {
-    for (const t of ['nocturne', 'devilhex']) {
+  await part('themes-geometry', async () => {
+    const allThemes = ['midnight', 'crimson', 'forest', 'ocean', 'plum', 'daylight', 'rose', 'sage', 'sky', 'lavender'];
+    await size(1440, 900);
+    await go('settings');
+    await page.waitForSelector('.themes');
+    const measure = () => page.evaluate(() => {
+      const pick = (sel) => {
+        const el = document.querySelector(sel);
+        const s = getComputedStyle(el);
+        return { radius: s.borderRadius, font: s.fontFamily, size: s.fontSize };
+      };
+      return {
+        body: pick('body'),
+        nav: pick('.nav'),
+        btn: pick('.btn'),
+        card: pick('.theme-card'),
+        markColor: getComputedStyle(document.querySelector('.mark')).color,
+      };
+    });
+    await theme('midnight');
+    const baseMetrics = await measure();
+    assert.notEqual(baseMetrics.card.radius, '0px', 'rounded corners are active');
+    const seenMarks = new Set([baseMetrics.markColor]);
+    for (const t of allThemes) {
       await theme(t);
-      for (const [w, h] of [[1440, 900], [1024, 700]]) {
+      await layout(`settings-${t}`);
+      const m = await measure();
+      assert.deepEqual({ body: m.body, nav: m.nav, btn: m.btn, card: m.card }, { body: baseMetrics.body, nav: baseMetrics.nav, btn: baseMetrics.btn, card: baseMetrics.card }, `${t} keeps identical geometry and typography`);
+      seenMarks.add(m.markColor);
+    }
+    assert.equal(seenMarks.size, allThemes.length, 'brand mark tints uniquely with each theme accent');
+  });
+
+  await part('pictures', async () => {
+    for (const [t, sizes] of [
+      ['midnight', [[1440, 900], [1024, 700]]],
+      ['daylight', [[1440, 900], [1024, 700]]],
+      ['crimson', [[1440, 900]]],
+      ['sage', [[1440, 900]]],
+      ['ocean', [[1440, 900]]],
+    ]) {
+      await theme(t);
+      for (const [w, h] of sizes) {
         await size(w, h);
         const name = (n) => `${t}-${w}-${n}`;
         for (const [n, hash, ready] of [

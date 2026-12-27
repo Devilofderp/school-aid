@@ -1,8 +1,8 @@
 import { ask, button, call, field, h, icon, plural, select, toast } from '../ui.js';
 import { applyTheme, state } from '../app.js';
 import { openMoodle } from './moodle.js';
+import { THEME_GROUPS, THEME_LIST } from '/shared/themes.js';
 
-const THEMES = [['nocturne', 'Nocturne', 'Dark slate with soft violet, easy on the eyes'], ['devilhex', 'DevilHex', 'Pure black with crimson lines']];
 const ENDPOINT_HINT = {
   messages: 'https://your-service.example/v1/messages',
   'chat-completions': 'https://your-service.example/v1/chat/completions',
@@ -13,10 +13,21 @@ export async function settingsView() {
   const [saved, about] = await Promise.all([call('connector'), call('about')]);
   const { feeds } = state.data;
 
-  const themes = h('div', { class: 'themes', role: 'radiogroup', 'aria-label': 'Theme' }, THEMES.map(([id, name, text]) => h('label', { class: 'theme' },
-    h('input', { type: 'radio', name: 'theme', checked: state.theme === id, onchange: async () => { applyTheme(id); await call('setTheme', id); } }),
-    h('span', { class: 'theme-art', data: { theme: id }, 'aria-hidden': 'true' }, h('i', { class: 'a' }), h('i', { class: 'b' }), h('i', { class: 'c' }), h('i', { class: 'd' })),
-    h('span', { class: 'theme-name' }, name), h('span', { class: 'hint' }, text))));
+  const themes = h('div', { class: 'theme-groups', role: 'radiogroup', 'aria-label': 'Theme' },
+    THEME_GROUPS.map((group) => h('div', { class: 'theme-group' },
+      h('h3', { class: 'theme-group-label' }, group.label),
+      h('div', { class: 'themes' }, THEME_LIST.filter((t) => t.group === group.id).map((t) => h('label', { class: 'theme' },
+        h('input', {
+          type: 'radio', name: 'theme', value: t.id, checked: state.theme === t.id,
+          onchange: async () => { applyTheme(t.id); await call('setTheme', t.id); },
+        }),
+        h('span', { class: 'theme-card' },
+          h('span', { class: 'theme-art', data: { theme: t.id }, 'aria-hidden': 'true' },
+            h('i', { class: 'a' }), h('i', { class: 'b' }), h('i', { class: 'c' }), h('i', { class: 'd' })),
+          h('span', { class: 'theme-meta' },
+            h('span', { class: 'theme-name' }, t.name),
+            h('span', { class: 'theme-swatches', data: { theme: t.id }, 'aria-hidden': 'true' },
+              h('i', { class: 'sw-bg' }), h('i', { class: 'sw-surface' }), h('i', { class: 'sw-accent' }))))))))));
 
   return { hold: true, el: h('div', { class: 'page settings-page' },
     h('header', { class: 'page-head' }, h('h1', null, 'Settings')),
