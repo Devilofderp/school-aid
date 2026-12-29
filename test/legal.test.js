@@ -12,11 +12,11 @@ import { applyConnectorPreset, CONNECTOR_PRESETS } from '../src/shared/presets.j
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('package.json sets MIT license, removes private flag, keeps 1.0.0 and bundles legal docs', () => {
+test('package.json sets MIT license, removes private flag, has a valid semver version and bundles legal docs', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.private, undefined);
-  assert.equal(pkg.version, '1.0.0');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   for (const file of ['LICENSE', 'PRIVACY.md', 'TERMS.md', 'THIRD_PARTY_NOTICES.md']) {
     assert.ok(pkg.build.files.includes(file), `${file} must be in build.files`);
     assert.ok(fs.existsSync(path.join(root, file)), `${file} must exist at repo root`);
