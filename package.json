@@ -6,7 +6,7 @@
   "author": "Devilofderp",
   "homepage": "https://github.com/Devilofderp/school-aid",
   "repository": "github:Devilofderp/school-aid",
-  "private": true,
+  "license": "MIT",
   "type": "module",
   "main": "src/main/main.js",
   "scripts": {
@@ -41,6 +41,10 @@
     },
     "files": [
       "package.json",
+      "LICENSE",
+      "PRIVACY.md",
+      "TERMS.md",
+      "THIRD_PARTY_NOTICES.md",
       "src/**/*",
       "!node_modules/fflate/umd/**",
       "!node_modules/@napi-rs/**",

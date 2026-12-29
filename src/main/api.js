@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { cleanFeedUrl, downloadFeed, feedHint, syncEvents } from './feed.js';
 import { askService, buildRequest, checkEndpoint, FORMATS, maskKey, parseHeaders, scrub } from './connector.js';
 import { analyze, makeFlashcards, makeGuide, makePacket, makeQuiz } from './study/generate.js';
@@ -5,6 +8,13 @@ import { buildPrompt, PROMPT_KINDS } from './study/prompt.js';
 import { parseStudyText } from './study/importer.js';
 import { DEFAULT_THEME, THEMES } from '../shared/themes.js';
 
+const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const LEGAL_DOCS = {
+  privacy: { title: 'Privacy Notice', file: 'PRIVACY.md' },
+  terms: { title: 'Terms of Use & Disclaimers', file: 'TERMS.md' },
+  notices: { title: 'Third-Party Notices', file: 'THIRD_PARTY_NOTICES.md' },
+  license: { title: 'MIT License', file: 'LICENSE' },
+};
 const CONNECTOR_DEFAULTS = { endpoint: '', format: 'chat-completions', model: '', keyHeader: '', extraHeaders: '', key: '' };
 export { DEFAULT_THEME, THEMES };
 const LEGACY_THEMES = { nocturne: 'midnight', devilhex: 'crimson' };
@@ -18,7 +28,7 @@ export function resolveTheme(value) {
 }
 
 // Everything the window can ask for. `secrets` encrypts what must not be readable on disk.
-export function createApi({ store, library, secrets, fetcher, updates = null, notify = () => {} }) {
+export function createApi({ store, library, secrets, fetcher, updates = null, notify = () => {}, docsDir = APP_ROOT }) {
   const running = new Map();
   const syncing = new Map();
   const fallbackUpdate = () => ({
@@ -141,6 +151,16 @@ export function createApi({ store, library, secrets, fetcher, updates = null, no
     updateState: () => (updates ? updates.snapshot() : fallbackUpdate()),
     checkForUpdates: () => (updates ? updates.check({ manual: true }) : Promise.resolve(fallbackUpdate())),
     installUpdate: () => (updates ? updates.install() : false),
+    legalDoc(id) {
+      const entry = Object.hasOwn(LEGAL_DOCS, id) ? LEGAL_DOCS[id] : null;
+      if (!entry) throw new Error('Unknown legal document.');
+      try {
+        const body = fs.readFileSync(path.join(docsDir, entry.file), 'utf8');
+        return { id, title: entry.title, file: entry.file, body };
+      } catch {
+        throw new Error(`Could not read ${entry.title}.`);
+      }
+    },
 
     saveCourse: (data) => store.saveCourse(data),
     deleteCourse(id) { store.deleteCourse(id); library.sweep(); },

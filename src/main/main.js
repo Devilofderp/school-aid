@@ -73,7 +73,7 @@ function start() {
   updates = new Updates({ version: app.getVersion(), packaged: app.isPackaged });
   updates.on('change', (value) => send('update', value));
   api = createApi({
-    store, library, secrets, updates,
+    store, library, secrets, updates, docsDir: app.getAppPath(),
     fetcher: (url, options) => net.fetch(url, { credentials: 'omit', ...options }),
     notify(name, value) {
       if (name === 'theme' && win) {

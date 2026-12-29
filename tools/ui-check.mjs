@@ -454,6 +454,67 @@ try {
     await theme('midnight');
   });
 
+  await part('settings-legal-and-guide', async () => {
+    for (const t of ['midnight', 'daylight']) {
+      await theme(t);
+      for (const [w, h] of [[1440, 900], [1024, 700]]) {
+        await size(w, h);
+        await go('settings');
+        const guide = page.locator('.setup-guide');
+        await guide.waitFor();
+        if (!(await guide.evaluate((el) => el.open))) {
+          await guide.locator('summary').click();
+          await page.waitForSelector('.setup-guide[open] .setup-guide-body');
+        }
+        await page.locator('.connector-block').scrollIntoViewIfNeeded();
+        // Verify all 3 provider tabs and one-click Fill settings (preserving the already-saved key).
+        const keyInput = page.getByLabel('API key');
+        const savedPlaceholder = await keyInput.getAttribute('placeholder');
+        assert.equal(savedPlaceholder, 'Saved (••••6789)');
+
+        await guide.getByRole('tab', { name: 'Gemini', exact: true }).click();
+        await guide.getByRole('button', { name: 'Fill settings', exact: true }).click();
+        assert.equal(await page.getByLabel('Endpoint URL').inputValue(), 'https://generativelanguage.googleapis.com/v1beta');
+        assert.equal(await page.getByLabel('Model ID').inputValue(), 'gemini-3.8-flash');
+        assert.equal(await page.getByLabel('Key header').inputValue(), 'x-goog-api-key');
+        assert.equal(await keyInput.getAttribute('placeholder'), savedPlaceholder);
+        await shot(`${t}-${w}-settings-guide-gemini`);
+
+        await guide.getByRole('tab', { name: 'Claude', exact: true }).click();
+        await guide.getByRole('button', { name: 'Fill settings', exact: true }).click();
+        assert.equal(await page.getByLabel('Endpoint URL').inputValue(), 'https://api.anthropic.com/v1');
+        assert.equal(await page.getByLabel('Model ID').inputValue(), 'claude-haiku-5-5');
+        assert.equal(await page.getByLabel('Extra headers').inputValue(), 'anthropic-version: 2023-06-01');
+        assert.equal(await keyInput.getAttribute('placeholder'), savedPlaceholder);
+        await shot(`${t}-${w}-settings-guide-claude`);
+
+        await guide.getByRole('tab', { name: 'ChatGPT', exact: true }).click();
+        await guide.getByRole('button', { name: 'Fill settings', exact: true }).click();
+        assert.equal(await page.getByLabel('Endpoint URL').inputValue(), 'https://api.openai.com/v1');
+        assert.equal(await page.getByLabel('Model ID').inputValue(), 'gpt-6-luna');
+        assert.equal(await page.getByLabel('Key header').inputValue(), '');
+        assert.equal(await page.getByLabel('Extra headers').inputValue(), '');
+        assert.equal(await keyInput.getAttribute('placeholder'), savedPlaceholder);
+
+        const about = page.locator('.about-block');
+        await about.scrollIntoViewIfNeeded();
+        for (const [btnLabel, slug, expectText] of [
+          ['Privacy Notice', 'privacy', 'No Developer Servers'],
+          ['Terms of Use', 'terms', 'Study Material Accuracy'],
+          ['Third-Party Notices', 'notices', 'pdfjs-dist'],
+        ]) {
+          await about.getByRole('button', { name: btnLabel, exact: true }).click();
+          await page.waitForSelector(`.legal-dialog .legal-prose:has-text("${expectText}")`);
+          await shot(`${t}-${w}-legal-${slug}`);
+          await click('Close', page.locator('.legal-dialog'));
+          await page.waitForSelector('.legal-dialog', { state: 'detached' });
+        }
+      }
+    }
+    await theme('midnight');
+    await size(1440, 900);
+  });
+
   await part('pictures', async () => {
     for (const [t, sizes] of [
       ['midnight', [[1440, 900], [1024, 700]]],

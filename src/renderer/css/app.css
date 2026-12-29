@@ -620,6 +620,28 @@ summary:hover { color: var(--text); }
 .update-version { font-weight: 560; }
 .more-options[open] { display: grid; gap: 14px; }
 .more-options .field { margin-top: 12px; }
+.setup-guide { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 10px 14px; }
+.setup-guide-body { display: grid; gap: 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--soft); font-size: 0.95em; }
+.setup-guide-body strong { color: var(--text); }
+.provider-panel { display: grid; gap: 12px; }
+.provider-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.provider-title-wrap { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0; }
+.provider-title { margin: 0; font-size: 1em; font-weight: 660; color: var(--text); }
+.provider-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--accent-wash); color: var(--accent); font-size: 0.84em; font-weight: 620; }
+.provider-steps { list-style: decimal; padding-left: 1.35em; display: grid; gap: 8px; }
+.provider-steps li { padding-left: 0.2em; overflow-wrap: anywhere; }
+.provider-steps li::marker { color: var(--muted); font-weight: 620; }
+.provider-models { display: grid; gap: 6px; padding-top: 4px; }
+.provider-models-label { font-weight: 600; color: var(--text); font-size: 0.94em; }
+.setup-notes { list-style: disc; padding-left: 1.25em; display: grid; gap: 6px; }
+.setup-notes li { padding-left: 0.15em; overflow-wrap: anywhere; }
+.setup-notes li::marker { color: var(--muted); }
+.fallback-note { padding-top: 10px; border-top: 1px solid var(--line); color: var(--soft); font-size: 0.94em; }
+.legal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.legal-prose { font-family: var(--font); font-size: 0.97em; line-height: 1.62; max-width: none; overflow-wrap: anywhere; }
+.legal-prose h2 { font-size: 1.12em; margin: 1.4em 0 0.45em; }
+.legal-prose h3 { font-size: 1em; margin: 1.1em 0 0.3em; }
+.legal-prose code { overflow-wrap: anywhere; }
 .theme-groups { display: grid; gap: 18px; }
 .theme-group { display: grid; gap: 9px; }
 .theme-group-label { font-size: 0.92em; font-weight: 640; color: var(--muted); }

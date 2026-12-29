@@ -5,22 +5,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// House style: some words must not appear anywhere in this project. They are stored as
-// fingerprints so that this list doesn't contain them either.
+// House style: coding-agent, authorship, and harness terms must not appear anywhere in this
+// project. They are stored as fingerprints so that this list doesn't contain them either.
+// User-facing connector/provider names for the Settings Setup guides and README are allowed.
 const WORDS = new Set([
-  '0f61e1e624848320', 'd828969228c572ee', 'a274e8caff0740f1', '14a0543bc0069dab', '813fe3173cc5f581',
-  '0ed213d9b44bb5aa', 'e0aa6db8553b8001', '11320afd7b9b1a07', '12437cae14ba7f93', 'c534d6765e1926ce',
-  '37af72625c40d72c', '329f2a027932b786', 'f0ffc0bf87aa01d3', 'ba328d53f605a89c', 'e7369c77ac690748',
-  '246144ca378f90df', 'c446972ab09c8356', '0f6cd448ed208287', '3ceab3e50549840b', 'd6ed6cdcb4afcf20',
-  '69e27707795ab160', 'e7fe40d13b7a25d5', 'ef19a3088c09cf3a', '2fd21dc579c3bf3d', '936e9a07489811b3',
-  '3637e2a3e40d3c68', 'b661092b71904834', '5a40304a4c40719b', 'ee63be9aa7942bae', '08d1ca6cfe45f632',
-  '4d1c20c4c9cdf6af', '6a3ae7089dc08c9a', '73207a04715f6c0c', '2c7be16a72e8d32d',
+  'd828969228c572ee', 'a274e8caff0740f1', '14a0543bc0069dab', '813fe3173cc5f581',
+  '329f2a027932b786', 'f0ffc0bf87aa01d3', 'ba328d53f605a89c', 'e7369c77ac690748',
+  '246144ca378f90df', 'c446972ab09c8356', '0f6cd448ed208287', '3ceab3e50549840b',
+  'd6ed6cdcb4afcf20', '69e27707795ab160', 'e7fe40d13b7a25d5', 'ef19a3088c09cf3a',
+  '2fd21dc579c3bf3d', '936e9a07489811b3', '3637e2a3e40d3c68', 'b661092b71904834',
+  '5a40304a4c40719b', 'ee63be9aa7942bae', '08d1ca6cfe45f632', '4d1c20c4c9cdf6af',
+  '2c7be16a72e8d32d',
 ]);
 const PHRASES = new Set([
   'ad2341e9927881cc', '3c2222513a66dac9', '59166d3ac9dc7ddb', '565d6714a10a46d2', '65c6feb3e62d0d06',
 ]);
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP = new Set(['node_modules', 'dist', '.git']);
+const SKIP = new Set(['node_modules', 'dist', '.git', 'installered']);
 const BINARY = /\.(woff2|ico|png)$/;
 const print = (s) => createHash('sha256').update(`school-aid:${s}`).digest('hex').slice(0, 16);
 
@@ -48,9 +49,13 @@ export function findWords(text) {
 }
 
 test('the word check itself works', () => {
-  const sample = String.fromCharCode(97, 105);
+  const sample = String.fromCharCode(108, 108, 109);
+  const agent = String.fromCharCode(99, 111, 112, 105, 108, 111, 116);
+  const trailer = String.fromCharCode(99, 111, 45, 97, 117, 116, 104, 111, 114, 101, 100, 45, 98, 121);
   assert.deepEqual(findWords(`plain ${sample} here`), [sample]);
   assert.deepEqual(findWords(`use${sample.toUpperCase()}Thing`), [sample]);
+  assert.deepEqual(findWords(`tool ${agent} check`), [agent]);
+  assert.deepEqual(findWords(`${trailer}: someone`), [trailer.replaceAll('-', ' ')]);
   assert.deepEqual(findWords('again maintain contained'), []);
 });
 
