@@ -66,7 +66,6 @@ const remove = (kind, x, back, message) => async () => {
   go(back);
 };
 
-// Guides and packets
 async function guideView(id, editing) {
   const g = await call('guide', id);
   if (!g) return gone();
@@ -105,11 +104,9 @@ function guideEditor(g) {
     h('div', { class: 'split' }, box, h('div', { class: 'preview' }, preview)));
   let discarded = false;
   el.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); save().then(() => toast('Saved.'), (err) => toast(err.message, { bad: true })); } });
-  // Leaving by the sidebar keeps the work instead of dropping it.
   return { el, hold: true, leave: () => { if (!discarded && dirty()) save().then(() => toast('Your changes to the guide were saved.')); } };
 }
 
-// Flashcards
 async function deckView(id) {
   const deck = await call('deck', id);
   if (!deck) return gone();
@@ -163,7 +160,6 @@ async function reviewView(id, all) {
       const next = await call('reviewCard', card.id, rating);
       tally[rating]++;
       queue.shift();
-      // A missed card comes back before the session ends.
       if (rating === 'again') queue.splice(Math.min(3, queue.length), 0, next);
       else finished++;
       flipped = false;
@@ -206,7 +202,6 @@ async function reviewView(id, all) {
   return { el, hold: true, shown: () => el.focus(), leave: () => { window.removeEventListener('keydown', keys); if (finished || tally.again) refresh(); } };
 }
 
-// Quizzes
 const KIND = { choice: 'Multiple choice', blank: 'Fill in the blank', short: 'Short answer' };
 
 async function quizView(id) {

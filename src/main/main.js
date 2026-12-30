@@ -157,7 +157,6 @@ function openWindow() {
   win.loadURL('app://school/');
 }
 
-// Requests that need Windows itself: file pickers, printing, the clipboard.
 function windowApi() {
   const pick = async (options) => {
     const { canceled, filePaths } = await dialog.showOpenDialog(win, options);

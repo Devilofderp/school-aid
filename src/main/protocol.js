@@ -16,8 +16,6 @@ const typeOf = (name) => TYPES[path.extname(name).toLowerCase()] ?? 'application
 const notFound = () => new Response('Not found', { status: 404 });
 const headers = (type) => ({ 'content-type': type, 'content-security-policy': CSP, 'x-content-type-options': 'nosniff' });
 
-// Serves the app's own pages, the readings and ebook pictures. `roots` maps the first part of
-// the address to a folder; everything else comes from `main`.
 export function createHandler({ main, roots, store, library, prints }) {
   return async (request) => {
     const url = new URL(request.url);

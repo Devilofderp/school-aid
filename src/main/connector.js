@@ -1,6 +1,3 @@
-// Optional connection to an outside study service the user picks. Nothing is sent until an
-// address and key are saved in Settings and a request is started by hand.
-
 const TIMEOUT = 5 * 60_000;
 export const FORMATS = {
   messages: 'Messages',
@@ -32,7 +29,6 @@ export function checkEndpoint(raw) {
   return url;
 }
 
-// Accepts either the full request address or just the base address of the service.
 export function requestUrl({ endpoint, format, model }) {
   const url = checkEndpoint(endpoint);
   const tail = { messages: '/messages', 'chat-completions': '/chat/completions' }[format];
@@ -91,7 +87,6 @@ export function readReply(format, data) {
   return { text, cut };
 }
 
-// Removes the key and any private header value from text before it is shown or saved.
 export function scrub(message, secrets) {
   let out = String(message ?? '');
   for (const s of secrets) {
@@ -118,7 +113,7 @@ export async function askService(config, prompt, { fetcher = fetch, signal } = {
   }
   if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400)) throw new Error('The service sent the request somewhere else. Use its final address in Settings.');
   let data = null;
-  try { data = JSON.parse(raw); } catch { /* handled below */ }
+  try { data = JSON.parse(raw); } catch {}
   if (!res.ok) {
     const detail = scrub(data?.error?.message ?? data?.message ?? (typeof data?.error === 'string' ? data.error : ''), secrets).slice(0, 400);
     const why = { 401: 'The key was not accepted.', 403: 'This key isn’t allowed to do that.', 404: 'Nothing found at that address, or the model ID is wrong.', 429: 'The service says you’ve hit its limit. Wait a bit and try again.' }[res.status]

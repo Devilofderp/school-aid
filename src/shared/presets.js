@@ -1,5 +1,3 @@
-// Verified connector presets for the in-app Setup guides (December 2026).
-
 export const CONNECTOR_PRESETS = [
   {
     id: 'gemini',
@@ -62,7 +60,6 @@ export const CONNECTOR_PRESETS = [
 
 export const CONNECTOR_PRESET_MAP = Object.fromEntries(CONNECTOR_PRESETS.map((p) => [p.id, p]));
 
-// Applies a provider's connection fields while preserving any existing or typed API key.
 export function applyConnectorPreset(current, presetId) {
   const preset = Object.hasOwn(CONNECTOR_PRESET_MAP, presetId) ? CONNECTOR_PRESET_MAP[presetId] : null;
   if (!preset) throw new Error('Unknown connector preset.');

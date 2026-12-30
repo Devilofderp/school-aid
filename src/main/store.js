@@ -59,7 +59,6 @@ export class Store {
     if (keys.length) this.run(`UPDATE ${table} SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`, ...Object.values(row), rowId);
   }
 
-  // Settings
   setting(key, fallback = null) {
     const r = this.get('SELECT value FROM settings WHERE key = ?', key);
     return r ? JSON.parse(r.value) : fallback;
@@ -68,7 +67,6 @@ export class Store {
     this.run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, JSON.stringify(value));
   }
 
-  // Courses
   courses() {
     return this.all(`
       SELECT c.*,
@@ -103,7 +101,6 @@ export class Store {
     return files.map((f) => f.stored_name);
   }
 
-  // Assignments, exams, quizzes, readings, projects
   items() {
     return this.all(`
       SELECT i.*, c.name AS course_name, c.code AS course_code, c.color AS course_color,
@@ -168,7 +165,6 @@ export class Store {
     return files.map((f) => f.stored_name);
   }
 
-  // Readings and attachments
   addFile(row) { return this.file(this.insert('files', { ...row, created_at: this.now() })); }
   file(fileId) {
     return this.get(`SELECT f.*, c.name AS course_name, c.code AS course_code, c.color AS course_color
@@ -247,7 +243,6 @@ export class Store {
   }
   deleteHighlight(highlightId) { this.run('DELETE FROM highlights WHERE id = ?', highlightId); }
 
-  // Study guides and packets
   guides() {
     return this.all(`SELECT g.*, c.name AS course_name, c.code AS course_code, c.color AS course_color
       FROM guides g LEFT JOIN courses c ON c.id = g.course_id ORDER BY g.updated_at DESC`);
@@ -262,7 +257,6 @@ export class Store {
   }
   deleteGuide(guideId) { this.run('DELETE FROM guides WHERE id = ?', guideId); }
 
-  // Flashcards
   decks() {
     return this.all(`
       SELECT d.*, c.name AS course_name, c.code AS course_code, c.color AS course_color,
@@ -303,7 +297,6 @@ export class Store {
     return this.get('SELECT * FROM cards WHERE id = ?', cardId);
   }
 
-  // Quizzes
   quizzes() {
     return this.all(`
       SELECT q.*, c.name AS course_name, c.code AS course_code, c.color AS course_color,
@@ -342,8 +335,7 @@ export class Store {
     });
   }
   deleteQuiz(quizId) { this.run('DELETE FROM quizzes WHERE id = ?', quizId); }
-  // `answers` is [{ question_id, given, self }]. Only the questions listed are scored, so a
-  // wrong-answers-only round is its own smaller attempt.
+  // Score only the submitted questions so retry-missed rounds record their own subset attempt.
   finishAttempt(quizId, answers) {
     const quiz = this.quiz(quizId);
     if (!quiz) throw new Error('That quiz no longer exists.');
@@ -352,7 +344,7 @@ export class Store {
     return result;
   }
 
-  // Feeds: the stored address never leaves the main process, only its hint does.
+  // Stored feed URLs stay in the main process; only url_hint is returned.
   feeds() {
     return this.all(`SELECT id, name, kind, url_hint, auto_sync, create_courses, last_sync_at, last_result, last_error,
       (SELECT COUNT(*) FROM items i WHERE i.feed_id = feeds.id) AS item_count FROM feeds ORDER BY id`)

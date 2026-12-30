@@ -1,4 +1,3 @@
-// Draws the app icon and packs it as an .ico with every size Windows asks for.
 import { app, BrowserWindow, nativeImage } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';

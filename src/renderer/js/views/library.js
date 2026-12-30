@@ -5,7 +5,6 @@ import { openBuilder } from './builder.js';
 const FORMAT = { pdf: 'PDF', epub: 'EPUB', txt: 'TXT', md: 'MD' };
 let search = { text: '', course: '' };
 
-// Without a course picked, the course is asked for once, for everything being added.
 export async function addReadings(paths, courseId = undefined) {
   if (!paths.length) return;
   let target = courseId;

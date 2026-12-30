@@ -7,7 +7,6 @@ import { editItem } from './item.js';
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const AGENDA_DAYS = 30;
 
-// Address: calendar/<year>-<month>/<day start in ms>
 export function calendarView([month, picked]) {
   const now = Date.now();
   const today = startOfDay(now);

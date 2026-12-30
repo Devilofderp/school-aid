@@ -1,5 +1,4 @@
-// Builds the installer and publishes it as a GitHub release, which installed copies update from.
-// electron-builder's own publishing sends its uploads at once and they race to create the release.
+// Publish via gh instead of electron-builder, whose parallel uploads race to create the release.
 import { build } from 'electron-builder';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

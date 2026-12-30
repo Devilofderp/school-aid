@@ -1,4 +1,4 @@
-// A small Markdown renderer. All text is escaped first, so nothing in a guide can run or load.
+// Escape all text before formatting so guides can never inject HTML or scripts.
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export function inline(source) {

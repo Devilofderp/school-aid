@@ -1,6 +1,3 @@
-// Keeps an installed copy up to date from GitHub Releases (configured under "build.publish"
-// in package.json): checks on startup and periodically, downloads in the background, and
-// installs on restart or quit. Safely does nothing when unpackaged or offline.
 import electronUpdater from 'electron-updater';
 import { EventEmitter } from 'node:events';
 

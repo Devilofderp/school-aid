@@ -1,4 +1,3 @@
-// Builds study material from the text itself: no network, no account.
 import { STOP, cleanTerm, findDefinition, isBackMatter, keyTerms, sentences, standsAlone, termKey, termPattern, toTopics, wordCount, words } from './text.js';
 
 const MIN_WORDS = 40;
@@ -23,7 +22,6 @@ function shuffle(list, random) {
   return out;
 }
 
-// `sections`: [{ source, label, text }]. `highlights`: [{ text, note }], quotes that should weigh more.
 export function analyze({ sections, highlights = [] }) {
   const topics = compact(toTopics(sections).filter((t) => !isBackMatter(t.title)));
   const total = topics.reduce((n, t) => n + t.size, 0);
@@ -232,7 +230,6 @@ function itemBlock(item) {
   return [`## About this ${item.type}`, facts.join('  \n'), item.prompt.trim() && item.prompt.trim().split('\n').map((l) => `> ${l}`).join('\n'), todo].filter(Boolean).join('\n\n');
 }
 
-// A packet is made to be printed and written on, with the answers on their own last page.
 export function makePacket(a, options) {
   const { title, item = null, highlights = [], sources = [] } = options;
   const out = [`# ${title}`, 'Name: ______________________________    Date: ________________'];

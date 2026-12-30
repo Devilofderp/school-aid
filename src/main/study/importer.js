@@ -1,11 +1,8 @@
-// Loads study material that came back from another tool, as JSON or as Markdown.
-
 const pick = (o, ...keys) => { for (const k of keys) if (o?.[k] != null && o[k] !== '') return o[k]; };
 const str = (v) => (v == null ? '' : typeof v === 'string' ? v.trim() : typeof v === 'number' || typeof v === 'boolean' ? String(v) : '');
 
 const CUT_OFF = 'This JSON is cut off or has a mistake in it. Copy the whole reply, from the first { to the last }, and try again.';
 
-// Every balanced {…} or […] in the text, ignoring braces inside strings.
 function* jsonBlocks(source) {
   for (let i = 0; i < source.length; i++) {
     if (source[i] !== '{' && source[i] !== '[') continue;
@@ -36,7 +33,7 @@ function parseLoose(block) {
   // Raw line breaks inside strings are the most common way copied JSON is broken.
   const escaped = noCommas.replace(/"(?:\\.|[^"\\])*"/gs, (s) => s.replace(/\r?\n/g, '\\n').replace(/\t/g, '\\t'));
   for (const attempt of [block, noCommas, escaped]) {
-    try { return JSON.parse(attempt); } catch { /* try the next repair */ }
+    try { return JSON.parse(attempt); } catch {}
   }
   return undefined;
 }

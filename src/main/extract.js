@@ -138,8 +138,6 @@ function toLines(items) {
   return lines.map((l) => ({ ...l, text: l.text.replace(/\s+/g, ' ').trim() })).filter((l) => l.text);
 }
 
-// Joins printed lines back into paragraphs, marks headings, and drops running headers, footers
-// and page numbers.
 export function linesToPages(pages) {
   const sizes = new Map();
   for (const l of pages.flat()) {

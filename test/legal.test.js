@@ -84,7 +84,6 @@ test('3-provider connector presets build valid requests and preserve any saved A
   const secrets = { encrypt: (s) => `enc:${s}`, decrypt: (s) => s.replace(/^enc:/, '') };
   const api = createApi({ store, library, secrets });
 
-  // Seed an existing saved API key.
   const initial = api.saveConnector({
     endpoint: 'https://example.test/v1',
     format: 'chat-completions',
@@ -95,7 +94,6 @@ test('3-provider connector presets build valid requests and preserve any saved A
   assert.equal(initial.keyHint, '••••4321');
 
   for (const preset of CONNECTOR_PRESETS) {
-    // Pure helper preserves any typed key.
     const withTypedKey = applyConnectorPreset({ endpoint: 'https://old.test/v1', format: 'messages', model: 'old', key: 'typed-key-123456' }, preset.id);
     assert.equal(withTypedKey.key, 'typed-key-123456');
     assert.equal(withTypedKey.format, preset.format);
@@ -104,7 +102,6 @@ test('3-provider connector presets build valid requests and preserve any saved A
     assert.equal(withTypedKey.keyHeader, preset.keyHeader);
     assert.equal(withTypedKey.extraHeaders, preset.extraHeaders);
 
-    // Preset builds a valid outbound HTTP request with proper auth header.
     const req = buildRequest(withTypedKey, 'ready');
     assert.ok(req.url.startsWith('https://'));
     if (preset.id === 'gemini') assert.equal(req.headers['x-goog-api-key'], 'typed-key-123456');
@@ -114,7 +111,6 @@ test('3-provider connector presets build valid requests and preserve any saved A
     }
     if (preset.id === 'chatgpt') assert.equal(req.headers.authorization, 'Bearer typed-key-123456');
 
-    // Saving a filled preset without retyping a key keeps the already-saved encrypted key intact.
     const withoutKey = applyConnectorPreset({ endpoint: 'https://old.test/v1', format: 'messages', model: 'old' }, preset.id);
     assert.equal(withoutKey.key, undefined);
     const saved = api.saveConnector(withoutKey);

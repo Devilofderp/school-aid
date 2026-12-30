@@ -1,5 +1,3 @@
-// Small building blocks every view uses: elements, icons, dialogs, toasts and calls to the app.
-
 export async function call(name, ...args) {
   const res = await window.school.call(name, ...args);
   if (!res.ok) throw new Error(res.error);
@@ -91,7 +89,6 @@ export function brandMark() {
   return svg;
 }
 
-// `style`: primary, quiet, danger or nothing.
 export function button(label, onClick, { style = '', iconName = null, title = null, disabled = false, type = 'button' } = {}) {
   return h('button', { class: `btn ${style}`, type, title, disabled, onclick: onClick && ((e) => run(e.currentTarget, () => onClick(e))) }, iconName && icon(iconName, 16), label && h('span', null, label));
 }
@@ -99,7 +96,6 @@ export function iconButton(name, label, onClick, { pressed = null, cls = '' } = 
   return h('button', { class: `icon-btn ${cls}`, type: 'button', title: label, 'aria-label': label, 'aria-pressed': pressed == null ? null : String(pressed), onclick: (e) => run(e.currentTarget, () => onClick(e)) }, icon(name));
 }
 
-// Shows failures instead of losing them, and keeps a button from being pressed twice.
 export async function run(el, fn) {
   if (el?.dataset?.busy) return undefined;
   try {
@@ -128,7 +124,6 @@ export function toast(message, { bad = false, action = null } = {}) {
   setTimeout(() => { el.remove(); if (!toasts.children.length && toasts.matches(':popover-open')) toasts.hidePopover(); }, bad ? 9000 : 5000);
 }
 
-// `guard` can stop the dialog from closing (unsaved changes).
 export function openDialog({ title, body, footer = null, cls = '', guard = null, onClose = null }) {
   const close = () => { if (dialog.open) dialog.close(); };
   const tryClose = async () => { if (!guard || await guard()) close(); };
@@ -184,7 +179,6 @@ export const fileSize = (n) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 
 export const TYPE_NAMES = { assignment: 'Assignment', exam: 'Exam', quiz: 'Quiz', reading: 'Reading', project: 'Project' };
 export const STATUS_NAMES = { todo: 'To do', doing: 'In progress', done: 'Done' };
 
-// Lets a whole area take dropped files.
 export function dropZone(el, onPaths) {
   let inside = 0;
   const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files');

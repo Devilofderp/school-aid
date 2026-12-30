@@ -5,9 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// House style: coding-agent, authorship, and harness terms must not appear anywhere in this
-// project. They are stored as fingerprints so that this list doesn't contain them either.
-// User-facing connector/provider names for the Settings Setup guides and README are allowed.
+// Blocked terms are stored as hex fingerprints so this file never contains them literally.
 const WORDS = new Set([
   'd828969228c572ee', 'a274e8caff0740f1', '14a0543bc0069dab', '813fe3173cc5f581',
   '329f2a027932b786', 'f0ffc0bf87aa01d3', 'ba328d53f605a89c', 'e7369c77ac690748',

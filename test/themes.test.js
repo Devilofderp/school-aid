@@ -74,7 +74,6 @@ test('all 10 themes define every color token and keep identical geometry and typ
     assert.equal(THEME_LOOK[id].bar.toLowerCase(), vars['--bg'].toLowerCase(), `${id} title bar matches CSS --bg`);
   }
 
-  // No theme-specific layout, radius, or font rules anywhere in app.css or reader.css.
   for (const [file, css] of [['app.css', appCss], ['reader.css', readerCss]]) {
     for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
       if (!sel.includes('data-theme')) continue;

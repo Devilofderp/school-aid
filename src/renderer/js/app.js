@@ -34,8 +34,6 @@ export async function refresh() {
   await draw({ keep: true });
 }
 
-// A view can return `{ el, leave, keepOnRefresh }`; the reader and running quizzes hold on to
-// their place while data changes around them.
 let current = null;
 async function draw({ keep = false } = {}) {
   const { view, args } = route();

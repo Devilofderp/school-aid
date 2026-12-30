@@ -1,6 +1,3 @@
-// Opens the real app on throwaway data, uses it the way a person would, and takes pictures.
-//   node tools/ui-check.mjs [--exe <path to School Aid.exe>] [--shots <folder>] [--only <part>]
-// The window is invisible and never takes focus, and every process is gone when this ends.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -72,7 +69,6 @@ const theme = async (name) => {
 };
 const click = (name, scope = page) => scope.getByRole('button', { name, exact: true }).first().click();
 
-// Anything cut off or sticking out sideways is a layout mistake.
 async function layout(name) {
   const bad = await page.evaluate(() => {
     const out = [];
@@ -132,7 +128,6 @@ try {
     await page.getByLabel('Name', { exact: true }).fill('Chemistry');
     await page.keyboard.press('Enter');
     await page.waitForSelector('h1:text-is("Chemistry")');
-    // Files picked, dropped and pasted, read by the running app itself.
     const put = (name, bytes) => { const p = path.join(temp.dir, name); fs.writeFileSync(p, bytes); return p; };
     const picked = [put('cells.pdf', await makePdf()), put('engines.epub', makeEpub()), put('broken.pdf', '%PDF-1.7 nope')];
     await app.evaluate(({ dialog }, filePaths) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths }); }, picked);
@@ -174,7 +169,6 @@ try {
     await page.waitForSelector('dialog', { state: 'detached' });
     await quit();
 
-    // Everything is still there after a restart.
     await open(path.join(temp.dir, 'fresh'));
     await page.waitForSelector('.nav.course:has-text("Chemistry")');
     await page.locator('.item-main', { hasText: 'Lab write-up' }).first().click();
@@ -467,7 +461,6 @@ try {
           await page.waitForSelector('.setup-guide[open] .setup-guide-body');
         }
         await page.locator('.connector-block').scrollIntoViewIfNeeded();
-        // Verify all 3 provider tabs and one-click Fill settings (preserving the already-saved key).
         const keyInput = page.getByLabel('API key');
         const savedPlaceholder = await keyInput.getAttribute('placeholder');
         assert.equal(savedPlaceholder, 'Saved (••••6789)');

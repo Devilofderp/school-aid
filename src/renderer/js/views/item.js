@@ -24,7 +24,6 @@ export async function editItem(id = null, preset = {}) {
   const prompt = h('textarea', { rows: 6, value: item.prompt, placeholder: 'Paste the instructions here' });
   const notes = h('textarea', { rows: 4, value: item.notes });
 
-  // Steps
   const steps = h('ul', { class: 'steps' });
   const addStep = (s = { title: '', done: 0 }, focus = false) => {
     const box = h('input', { type: 'checkbox', checked: Boolean(s.done), 'aria-label': 'Step done' });

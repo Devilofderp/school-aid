@@ -26,7 +26,6 @@ main.read { overflow: hidden; scrollbar-gutter: auto; }
 .reader-panel .quote-text { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .reading-notes { height: 100%; min-height: 220px; resize: none; }
 
-/* Chapters */
 .stage.text { padding: 34px 40px 60px; }
 .reading-text-body { font-size: var(--reading-size, 18px); max-width: 68ch; margin: 0 auto; color: var(--reading-text); }
 .reading-text-body img { max-width: 100%; height: auto; display: block; margin: 1em auto; }
@@ -38,7 +37,6 @@ main.read { overflow: hidden; scrollbar-gutter: auto; }
 .chapter-nav .btn { min-width: 0; white-space: normal; text-align: left; }
 .chapter-nav .btn:last-child { flex-direction: row-reverse; }
 
-/* PDF pages */
 .stage.pdf { background: var(--pdf-stage); }
 .pdf-pages { width: max-content; min-width: 100%; padding: 14px 24px 40px; display: grid; justify-items: center; gap: 14px; }
 .pdf-page { position: relative; background: #fff; box-shadow: var(--pdf-shadow); overflow: hidden; }

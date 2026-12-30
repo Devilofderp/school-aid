@@ -1,4 +1,3 @@
-// Fills a throwaway data folder with a believable semester for the interface check.
 import fs from 'node:fs';
 import path from 'node:path';
 import { openDatabase } from '../../src/main/db.js';

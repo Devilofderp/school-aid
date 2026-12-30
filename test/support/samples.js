@@ -1,4 +1,3 @@
-// Sample books, calendars and an app instance for tests. Nothing here touches real app data.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -123,7 +122,6 @@ export function tempFolder(name = 'test') {
   return { dir, remove: () => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }) };
 }
 
-// The whole app behind the window, on a throwaway folder.
 export function makeApp(t, { fetcher = async () => { throw new Error('No network in tests'); }, now } = {}) {
   const temp = tempFolder();
   const db = openDatabase(path.join(temp.dir, 'school-aid.db'));

@@ -32,8 +32,7 @@ export function dueLabel(item, now = Date.now()) {
 
 export const isOverdue = (item, now = Date.now()) => item.status !== 'done' && item.due_at != null && item.due_at < now;
 
-// What the dashboard shows. "This week" is the next seven days after today, so a Saturday still
-// shows what's coming.
+// "This week" is a rolling 7 days after today so late-week days still show upcoming work.
 export function dashboard(items, now = Date.now()) {
   const open = items.filter((i) => i.status !== 'done' && i.due_at != null).sort((a, b) => a.due_at - b.due_at);
   const today = startOfDay(now);

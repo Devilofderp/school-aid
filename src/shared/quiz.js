@@ -1,4 +1,3 @@
-// Answer checking, shared by the quiz runner (instant feedback) and the store (saved scores).
 export function normalize(s) {
   return String(s ?? '')
     .normalize('NFKD').replace(/\p{M}/gu, '')
@@ -24,7 +23,6 @@ export function editDistance(a, b) {
 
 const singular = (s) => s.replace(/ies$/, 'y').replace(/(ch|sh|x|ss)es$/, '$1').replace(/([^s])s$/, '$1');
 
-// Forgives case, articles, plurals and one small typo in longer words, but never in numbers.
 export function blankMatches(given, answer) {
   const g = normalize(given);
   if (!g) return false;

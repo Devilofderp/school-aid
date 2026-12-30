@@ -1,5 +1,3 @@
-// Plain-language tools the offline study generator is built on: sentences, key terms, definitions.
-
 export const STOP = new Set(`a about above across after again against all almost along already also although always am among an and another any
 are aren't around as at away back be became because become becomes been before began being below between both but by called came can cannot
 can't come could couldn't did didn't do does doesn't doing done don't down during each either else enough especially etc even ever every example
@@ -43,7 +41,6 @@ export function sentences(paragraph) {
   return out.map((s) => s.trim()).filter(Boolean);
 }
 
-// A sentence that still makes sense once it's lifted out of its paragraph.
 export function standsAlone(s) {
   const n = wordCount(s);
   if (n < 6 || n > 45 || !/^["“'(]?[\p{Lu}\d]/u.test(s) || !/[.!]["”')\]]?$/.test(s)) return false;
@@ -53,7 +50,6 @@ export function standsAlone(s) {
   return letters / s.length > 0.68;
 }
 
-// Splits marked-up section text into topics that each have a heading and paragraphs.
 export function toTopics(sections) {
   const topics = [];
   let cur = null;
@@ -81,7 +77,6 @@ export function toTopics(sections) {
   return topics.filter((t) => t.paragraphs.length);
 }
 
-// Reference lists, contents pages and the like hold no study material.
 export const isBackMatter = (title) => /^(references|bibliography|works cited|index|contents|table of contents|acknowledge?ments?|copyright.*|about the authors?|further reading|glossary index|title page|cover|dedication|list of (figures|tables))$/i.test(title.trim());
 
 const BAD_TERM = /^(this|that|these|those|it|there|here|one|some|most|many|other|others|another|such|each|all|both|what|which|who|they|we|you|he|she|his|her|their|our|its|my|your|if|when|while|because|although|as|in|on|at|by|for|from|with|however|thus|no|not|every|any|several|few|first|second|third|finally|and|but|or|so|to|how|why|where|today|now|goal|key|note|only|even|perhaps|example|answer|result|reason|purpose|point|idea|author|rest|following)\b/i;
@@ -98,8 +93,7 @@ export function cleanTerm(raw) {
 }
 
 const cap = (s) => s.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
-// "The nucleus is the control center of the cell and stores its genetic information": what
-// follows "and" is a second statement, not part of the meaning.
+// Drop a trailing "and <verb> ..." clause so definitions keep only the core meaning.
 const oneFact = (s) => s.replace(/^(.{18,}?),? and [a-z]+s (?:its|their|it|them|the|an?) .*$/, '$1');
 const stop = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
@@ -144,8 +138,6 @@ export function termPattern(term) {
   return new RegExp(`(?<![\\p{L}\\p{N}-])${[...body, tail].join('[\\s-]+')}(?![\\p{L}\\p{N}-])`, 'iu');
 }
 
-// Ranks words and short phrases by how often they come up, how widely, and whether the text
-// itself defines them or uses them as a heading.
 export function keyTerms(topics, definitions, limit = 40) {
   const seen = new Map();
   topics.forEach((topic, t) => {

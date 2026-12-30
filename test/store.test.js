@@ -132,7 +132,6 @@ test('themes and settings are remembered and legacy themes migrate', (t) => {
   assert.throws(() => api.setTheme('pink'), /Unknown theme/);
   assert.throws(() => api.setTheme('nocturne'), /Unknown theme/);
 
-  // Legacy saved values migrate cleanly on read.
   const oldDark = ['devil', 'hex'].join('');
   store.setSetting('theme', oldDark);
   assert.equal(api.settings().theme, 'crimson');

@@ -27,7 +27,6 @@ export function resolveTheme(value) {
   return DEFAULT_THEME;
 }
 
-// Everything the window can ask for. `secrets` encrypts what must not be readable on disk.
 export function createApi({ store, library, secrets, fetcher, updates = null, notify = () => {}, docsDir = APP_ROOT }) {
   const running = new Map();
   const syncing = new Map();
@@ -35,8 +34,7 @@ export function createApi({ store, library, secrets, fetcher, updates = null, no
     status: 'unpackaged', currentVersion: '0.0.0', availableVersion: null, progress: null, error: null, packaged: false,
   });
 
-  // Windows ties saved secrets to one account, so in a data folder copied from another PC they
-  // can't be opened. They count as not entered, and typing them again fixes it.
+  // Windows DPAPI ties secrets to one user account; treat copied-PC decrypt errors as unset.
   const reveal = (secret) => {
     if (!secret) return '';
     try { return secrets.decrypt(secret); } catch { return ''; }
@@ -57,7 +55,6 @@ export function createApi({ store, library, secrets, fetcher, updates = null, no
     };
   };
 
-  // Gathers what the user ticked: page ranges of readings, instructions, highlights, notes.
   function material({ courseId = null, itemId = null, files = [], useItem = false, useHighlights = true }) {
     const item = itemId ? store.item(itemId) : null;
     const course = store.course(courseId ?? item?.course_id ?? 0);
@@ -131,7 +128,6 @@ export function createApi({ store, library, secrets, fetcher, updates = null, no
   const sameFeed = (href) => store.all("SELECT id, url_secret FROM feeds WHERE kind = 'url'").find((f) => reveal(f.url_secret) === href);
 
   const api = {
-    // Everything the lists and dashboard need, in one go.
     overview: () => ({
       courses: store.courses(), items: store.items(), feeds: store.feeds(), decks: store.decks(),
       quizzes: store.quizzes(), guides: store.guides(), readings: store.readings(),
@@ -199,7 +195,6 @@ export function createApi({ store, library, secrets, fetcher, updates = null, no
       if (file.format === 'epub') return { kind: 'epub', ...library.chapter(id, index) };
       return { kind: file.format, text: store.sectionsOf(id)[index]?.text ?? '' };
     },
-    // Finds the chapter a link inside an ebook points to.
     chapterIndex: (id, target) => library.book(id).spine.indexOf(target),
     setPlace: (id, section, scroll) => store.setPlace(id, section, scroll),
     toggleBookmark: (id, section, label) => store.toggleBookmark(id, section, label),
@@ -221,7 +216,6 @@ export function createApi({ store, library, secrets, fetcher, updates = null, no
     deleteQuiz: (id) => store.deleteQuiz(id),
     finishAttempt: (id, answers) => store.finishAttempt(id, answers),
 
-    // Files that can be studied from: a course's readings plus anything attached to the item.
     studySources({ courseId = null, itemId = null }) {
       const item = itemId ? store.item(itemId) : null;
       const course = courseId ?? item?.course_id ?? null;

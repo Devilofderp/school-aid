@@ -15,7 +15,6 @@ export function doneBox(item) {
   }, icon('check', 14));
 }
 
-// One assignment, exam, quiz, reading or project, wherever it's listed.
 export function itemRow(item, { showType = true, showCourse = true } = {}) {
   const late = isOverdue(item);
   const details = [

@@ -6,7 +6,6 @@ const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const GAP = 14;
 let zoom = 4; // 1 fits the width of the window
 
-// Every page has a placeholder of the right size; only the pages near the window are drawn.
 export async function openPdf(file, { stage, moved, savePlace, paint, drawMarks }) {
   const res = await fetch(`/file/${file.id}`);
   if (!res.ok) throw new Error('School Aid’s copy of this PDF is missing.');
@@ -119,7 +118,6 @@ export async function openPdf(file, { stage, moved, savePlace, paint, drawMarks 
 
   const view = {
     count: doc.numPages,
-    // How far down the current page the window is.
     scroll: () => (stage.scrollTop - pages[current].el.offsetTop + GAP) / Math.max(1, pages[current].el.offsetHeight),
     zoom(step) {
       zoom = Math.min(ZOOMS.length - 1, Math.max(0, zoom + step));
@@ -151,7 +149,7 @@ export async function openPdf(file, { stage, moved, savePlace, paint, drawMarks 
             const ref = dest?.[0];
             const index = typeof ref === 'number' ? ref : ref ? await doc.getPageIndex(ref) : null;
             if (index != null) out.push({ title: o.title, section: index, level });
-          } catch { /* a broken entry is left out */ }
+          } catch {}
           if (level < 2) await walk(o.items, level + 1);
         }
       };

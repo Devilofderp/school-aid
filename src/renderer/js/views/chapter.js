@@ -1,12 +1,10 @@
-// Rebuilds an ebook chapter from a short list of safe tags. Scripts, styles, forms, frames and
-// every event handler are left behind, and pictures only load from the book itself.
 const KEEP = new Set('p div span h1 h2 h3 h4 h5 h6 ul ol li dl dt dd blockquote pre code em strong b i u s sub sup small br hr table thead tbody tfoot tr th td caption figure figcaption section article aside header footer nav cite q abbr mark a img ruby rt rp time del ins kbd samp var'.split(' '));
 const DROP = new Set('script style iframe object embed form input button select textarea link meta base audio video canvas template noscript head title'.split(' '));
 const NUMBERS = { td: ['colspan', 'rowspan'], th: ['colspan', 'rowspan'], ol: ['start'] };
 
 function join(from, href) {
   let path = href.split('#')[0].split('?')[0];
-  try { path = decodeURIComponent(path); } catch { /* use it as written */ }
+  try { path = decodeURIComponent(path); } catch {}
   const parts = path.startsWith('/') ? [] : from.split('/').slice(0, -1);
   for (const p of path.split('/')) {
     if (p === '..') parts.pop();

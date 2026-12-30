@@ -75,8 +75,7 @@ function guessType(title, verb) {
   return verb === 'closes' ? 'quiz' : 'assignment';
 }
 
-// Idempotent: a field only changes when Moodle's own value changed since the last sync, so a
-// title, date, note or status edited here is kept.
+// Only overwrite fields whose upstream Moodle value changed, preserving local edits.
 export function syncEvents(store, feedId, input) {
   const { events, skipped, name } = parseCalendar(input);
   const feed = store.feedRow(feedId);
@@ -85,8 +84,7 @@ export function syncEvents(store, feedId, input) {
   const result = { added: 0, updated: 0, unchanged: 0, coursesAdded: 0, dismissed: 0, missing: 0, repeating: 0, skipped, total: events.length, name };
 
   store.tx(() => {
-    // Moodle's event ids are the same in every export, so work first brought in by a file, or by a
-    // calendar that was removed since, is picked up here instead of being added twice.
+    // Moodle UIDs persist across exports, so adopt matching items from file or removed feeds.
     const dismissed = new Set(store.all('SELECT uid FROM feed_dismissed').map((r) => r.uid));
     const adoptable = new Set([null, ...store.all("SELECT id FROM feeds WHERE kind = 'file'").map((f) => f.id)]);
     const known = new Map(store.all('SELECT * FROM items WHERE feed_uid IS NOT NULL ORDER BY feed_id IS ?', feedId).map((i) => [i.feed_uid, i]));
@@ -141,8 +139,7 @@ export function syncEvents(store, feedId, input) {
       result.added++;
     }
 
-    // Moodle only exports a window of dates. Something still ahead, inside that window and gone
-    // from the feed was removed by the teacher: it is marked, never deleted.
+    // Items still inside Moodle's export window but missing from the feed are marked removed, not deleted.
     const last = Math.max(0, ...events.map((e) => e.at));
     for (const old of known.values()) {
       if (old.feed_id !== feedId || seen.has(old.feed_uid) || old.feed_due == null || old.feed_due < now || old.feed_due > last) continue;

@@ -68,7 +68,6 @@ test('packaged updater tracks check, download progress, ready and quitAndInstall
   assert.equal(fake.disableWebInstaller, true);
   assert.deepEqual(seen, ['checking::', 'available:0:1.1.0', 'available:42:1.1.0', 'ready:100:1.1.0']);
 
-  // Once ready, another check does not re-hit the network.
   await updates.check({ manual: true });
   assert.equal(fake.checks, 1);
 

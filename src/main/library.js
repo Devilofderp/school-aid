@@ -48,7 +48,6 @@ export class Library {
     }
   }
 
-  // Pasted screenshots arrive as bytes instead of a path.
   addImage(bytes, { itemId, name = 'Screenshot' }) {
     const png = bytes[0] === 0x89 && bytes[1] === 0x50;
     const jpg = bytes[0] === 0xff && bytes[1] === 0xd8;
@@ -96,7 +95,6 @@ export class Library {
     });
   }
 
-  // Anything still waiting when the app closed is picked up again.
   resume() {
     for (const f of this.store.all("SELECT id FROM files WHERE text_status = 'pending'")) this.index(f.id);
   }
@@ -117,7 +115,6 @@ export class Library {
     return { html: book.text(file), path: file };
   }
 
-  // Removes stored files that nothing points to anymore.
   sweep() {
     const used = new Set(this.store.all('SELECT stored_name FROM files').map((f) => f.stored_name));
     for (const name of fs.readdirSync(this.folder)) {

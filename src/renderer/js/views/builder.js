@@ -8,13 +8,12 @@ const MAKES = [
   ['quiz', 'Practice quiz', 'Multiple choice, fill-in and short answer'],
 ];
 
-// Where all study material starts: pick what to study from, then how to make it.
 export async function openBuilder({ itemId = null, courseId = null, fileId = null, mode = 'here', make = 'guide' } = {}) {
   const { courses, items } = state.data;
   const connector = await call('connector');
   const kinds = await call('promptKinds');
   const pick = { itemId, courseId: courseId ?? items.find((i) => i.id === itemId)?.course_id ?? null, mode, make, count: 20, questions: 10, kind: 'all', extra: '', title: '', useItem: null, useHighlights: true };
-  const chosen = new Map(); // file id -> { from, to } as typed page numbers
+  const chosen = new Map();
   let sources = { item: null, files: [] };
   let requestId = null;
 

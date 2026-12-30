@@ -1,5 +1,3 @@
-// Turns an assignment plus reading excerpts into one self-contained prompt, and says exactly
-// what shape the answer has to come back in so Import can load it.
 import { STOP, toTopics, wordCount, words } from './text.js';
 
 export const PROMPT_KINDS = {
@@ -57,8 +55,6 @@ export function buildPrompt({ kind = 'all', course = null, item = null, sections
   return { prompt, trimmed, words: wordCount(prompt), characters: prompt.length };
 }
 
-// Everything goes in when it fits. When it doesn't, the passages closest to the assignment go
-// first, and they are put back in reading order.
 export function selectExcerpts(sections, focus, budget) {
   const full = render(sections.map((s) => ({ source: s.source, label: s.label, text: s.text })));
   if (full.length <= budget) return { text: full, trimmed: false };

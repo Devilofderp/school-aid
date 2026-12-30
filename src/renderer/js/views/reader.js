@@ -7,7 +7,6 @@ import { openBuilder } from './builder.js';
 
 const COLORS = [['yellow', 'Yellow'], ['green', 'Green'], ['blue', 'Blue'], ['pink', 'Pink']];
 
-// Address: read/<file>/<section>/<highlight>
 export async function readerView([id, wantSection, wantMark]) {
   const fileId = Number(id);
   let book = await call('openReading', fileId);
@@ -50,7 +49,6 @@ export async function readerView([id, wantSection, wantMark]) {
     if (tab === 'contents') drawPanel();
   }
 
-  // Remembers the place, at most once a second.
   let timer = null;
   const savePlace = () => {
     clearTimeout(timer);
@@ -102,7 +100,6 @@ export async function readerView([id, wantSection, wantMark]) {
     const root = (range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement)?.closest('.markable');
     if (!root || !stage.contains(root)) { hidePicker(); return; }
     const part = range.cloneRange();
-    // A selection that runs onto the next page is kept to the page it started on.
     if (!root.contains(range.endContainer)) part.setEnd(root, root.childNodes.length);
     const text = textOf(part);
     if (text.trim().length < 2) { hidePicker(); return; }
@@ -210,7 +207,6 @@ function back(file) {
   else go(`course/${file.course_id}/readings`);
 }
 
-// EPUB, Markdown and plain text: one chapter at a time.
 const SIZES = [15, 16.5, 18, 20, 22.5, 25.5];
 let size = 2;
 function chapters(file, book, { stage, moved, savePlace, paint, drawMarks }) {
@@ -271,8 +267,7 @@ function followLink(e, book, view) {
   call('chapterIndex', book.file.id, a.dataset.to).then((i) => { if (i >= 0) view.show(i, { anchor: a.dataset.anchor }); }, () => {});
 }
 
-// Text helpers. Positions ignore white space, because line breaks differ between a selection and
-// the page.
+// Compare offsets without whitespace since selection and DOM line breaks differ.
 const squeeze = (s) => s.replace(/\s+/g, '');
 const textOf = (range) => {
   // PDF lines are separate elements, so words at the ends of lines would run together.

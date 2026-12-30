@@ -1,4 +1,3 @@
-// SM-2 spaced repetition. Again / Hard / Good / Easy map to recall quality 1 / 3 / 4 / 5.
 const MINUTE = 60_000;
 const DAY = 86_400_000;
 const QUALITY = { again: 1, hard: 3, good: 4, easy: 5 };

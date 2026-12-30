@@ -1,5 +1,3 @@
-// RFC 5545 calendar parsing, tuned for the feeds Moodle exports.
-
 const WINDOWS_ZONES = {
   'eastern standard time': 'America/New_York', 'central standard time': 'America/Chicago',
   'mountain standard time': 'America/Denver', 'us mountain standard time': 'America/Phoenix',
@@ -16,8 +14,7 @@ const WINDOWS_ZONES = {
 };
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
-// Lines are folded by byte count, which can cut a multi-byte character in half, so bytes are
-// joined first and decoded after.
+// RFC 5545 folds by byte count, which can split UTF-8 sequences; unfold latin1 bytes before decoding.
 export function unfold(input) {
   if (typeof input === 'string') return input.replace(/^\uFEFF/, '').replace(/\r\n?|\n/g, '\n').replace(/\n[ \t]/g, '').split('\n');
   const raw = Buffer.from(input).toString('latin1').replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '');
