@@ -5,6 +5,7 @@ import { listView } from './views/list.js';
 import { courseView, editCourse } from './views/course.js';
 import { libraryView } from './views/library.js';
 import { studioView } from './views/studio.js';
+import { referenceView } from './views/reference.js';
 import { settingsView } from './views/settings.js';
 import { readerView } from './views/reader.js';
 import { openMoodle } from './views/moodle.js';
@@ -13,9 +14,9 @@ import { isOverdue } from '/shared/dates.js';
 import { DEFAULT_THEME } from '/shared/themes.js';
 
 const VIEWS = {
-  home: dashboardView, calendar: calendarView, work: listView, course: courseView, library: libraryView, studio: studioView, settings: settingsView, read: readerView,
+  home: dashboardView, calendar: calendarView, work: listView, course: courseView, library: libraryView, studio: studioView, reference: referenceView, settings: settingsView, read: readerView,
 };
-const NAV = [['home', 'Dashboard', 'home'], ['calendar', 'Calendar', 'calendar'], ['work', 'Assignments', 'list'], ['library', 'Library', 'book'], ['studio', 'Study Studio', 'cards']];
+const NAV = [['home', 'Dashboard', 'home'], ['calendar', 'Calendar', 'calendar'], ['work', 'Assignments', 'list'], ['library', 'Library', 'book'], ['studio', 'Study Studio', 'cards'], ['reference', 'Reference', 'reference']];
 
 export const state = { data: null, theme: DEFAULT_THEME, update: null };
 const main = h('main', { id: 'main', tabIndex: -1 });

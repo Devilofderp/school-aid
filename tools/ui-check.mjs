@@ -122,7 +122,7 @@ try {
     await open(path.join(temp.dir, 'fresh'));
     await size(1440, 900);
     await shot('first-run');
-    for (const p of ['calendar', 'work', 'library', 'studio', 'studio/cards', 'studio/quizzes', 'settings']) { await go(p); await layout(`empty ${p}`); }
+    for (const p of ['calendar', 'work', 'library', 'studio', 'studio/cards', 'studio/quizzes', 'reference', 'settings']) { await go(p); await layout(`empty ${p}`); }
     await go('home');
     await click('Add a course');
     await page.getByLabel('Name', { exact: true }).fill('Chemistry');
@@ -508,6 +508,77 @@ try {
     await size(1440, 900);
   });
 
+  await part('reference', async () => {
+    // Keep the user's real clipboard untouched in both main and renderer contexts.
+    await app.evaluate(({ clipboard }) => { clipboard.writeText = (text) => { globalThis.copied = text; }; });
+    await page.evaluate(() => {
+      if (navigator.clipboard) navigator.clipboard.writeText = async (text) => { window.__copied = text; };
+    });
+
+    await size(1440, 900);
+    await theme('midnight');
+    await page.getByRole('link', { name: 'Reference', exact: true }).click();
+    await page.waitForSelector('.ref-sheet.sheet-mla-paper');
+    assert.ok((await page.locator('.sheet-head-right').textContent()).includes('Rivera 1'));
+    assert.equal(await page.locator('.sheet-mla-info > div').count(), 4);
+    await shot('midnight-1440-reference-mla-paper');
+
+    await page.locator('.ref-toggle-btn', { hasText: 'Works Cited' }).click();
+    await page.waitForSelector('.ref-sheet.sheet-sources');
+    assert.equal(await page.locator('.ref-sheet .sheet-title').textContent(), 'Works Cited');
+    await shot('midnight-1440-reference-mla-sources');
+
+    const copyBtn = page.locator('.ref-card').first().getByRole('button', { name: 'Copy', exact: true }).first();
+    await copyBtn.click();
+    await page.waitForSelector('.toast:has-text("Copied Website / Web Page template.")');
+    const copiedTemplate = await app.evaluate(() => globalThis.copied);
+    assert.ok(copiedTemplate.includes('Last, First.') && copiedTemplate.includes('Website Name'));
+
+    const copyExampleBtn = page.locator('.ref-card').nth(1).getByRole('button', { name: 'Copy', exact: true }).nth(1);
+    await copyExampleBtn.click();
+    await page.waitForSelector('.toast:has-text("Copied Book (Single Author) example.")');
+    const copiedExample = await app.evaluate(() => globalThis.copied);
+    assert.ok(copiedExample.includes('Chen, Marcus.') && copiedExample.includes('Beacon Press, 2024.'));
+    await page.locator('.ref-cards').scrollIntoViewIfNeeded();
+    await shot('midnight-1440-reference-cards');
+
+    await page.getByRole('tab', { name: 'APA 7', exact: true }).click();
+    await page.waitForSelector('.ref-sheet.sheet-apa-title');
+    assert.equal(await page.locator('.sheet-head-right').textContent(), '1');
+    await shot('midnight-1440-reference-apa-title');
+    await page.locator('.ref-toggle-btn', { hasText: 'References' }).click();
+    await page.waitForSelector('.ref-sheet.sheet-sources');
+    assert.equal(await page.locator('.ref-sheet .sheet-title.bold').textContent(), 'References');
+    await layout('midnight-1440-reference-apa-sources');
+
+    await page.getByRole('tab', { name: 'Chicago 17 (Notes & Bib)', exact: true }).click();
+    await page.waitForSelector('.ref-sheet.sheet-chicago-title');
+    await shot('midnight-1440-reference-chicago-title');
+    await page.locator('.ref-toggle-btn', { hasText: 'Body & footnotes' }).click();
+    await page.waitForSelector('.ref-sheet.sheet-chicago-body');
+    assert.ok((await page.locator('.sheet-footnote').count()) >= 2);
+    await shot('midnight-1440-reference-chicago-body');
+    await page.locator('.ref-toggle-btn', { hasText: 'Bibliography' }).click();
+    await page.waitForSelector('.ref-sheet.sheet-sources');
+    assert.equal(await page.locator('.ref-sheet .sheet-title').textContent(), 'Bibliography');
+    await layout('midnight-1440-reference-chicago-sources');
+
+    await theme('daylight');
+    await size(1024, 700);
+    await go('reference/mla');
+    await page.waitForSelector('.ref-sheet.sheet-mla-paper');
+    await shot('daylight-1024-reference-mla-paper');
+    await page.locator('.ref-rules').scrollIntoViewIfNeeded();
+    await shot('daylight-1024-reference-rules');
+    await go('reference/chicago');
+    await page.locator('.ref-toggle-btn', { hasText: 'Body & footnotes' }).click();
+    await page.waitForSelector('.ref-sheet.sheet-chicago-body');
+    await shot('daylight-1024-reference-chicago-body');
+
+    await theme('midnight');
+    await size(1440, 900);
+  });
+
   await part('pictures', async () => {
     for (const [t, sizes] of [
       ['midnight', [[1440, 900], [1024, 700]]],
@@ -523,7 +594,7 @@ try {
         for (const [n, hash, ready] of [
           ['dashboard', 'home', '.exams'], ['calendar', 'calendar', '.cells'], ['assignments', 'work', '.items'], ['course', `course/${ids.bio}`, '.items'],
           ['course-highlights', `course/${ids.bio}/highlights`, '.quotes'], ['library', 'library', '.shelf'], ['studio', 'studio/cards', '.items'], ['guide', `studio/guide/${ids.packet}`, '.prose'], ['deck', `studio/deck/${ids.deck}`, '.card-list'],
-          ['quiz-info', `studio/quiz/${ids.quiz}`, '.questions'], ['settings', 'settings', '.themes'], ['ebook', `read/${ids.book}/0`, '.reading-text-body img'], ['editor', `studio/guide/${ids.packet}/edit`, '.editor'],
+          ['quiz-info', `studio/quiz/${ids.quiz}`, '.questions'], ['reference', 'reference', '.ref-sheet'], ['settings', 'settings', '.themes'], ['ebook', `read/${ids.book}/0`, '.reading-text-body img'], ['editor', `studio/guide/${ids.packet}/edit`, '.editor'],
         ]) {
           await go(hash);
           await page.waitForSelector(ready);
